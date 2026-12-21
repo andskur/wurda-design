@@ -1,0 +1,32 @@
+# RunePanel
+
+High-contrast ink display panel for runic spellings in both light and night themes.
+
+## Rules
+
+- Never displays runes without their transliteration and script name nearby.
+- Always sets **Noto Sans Runic** explicitly with `0.06em` tracking.
+- Optional status pill and action link (`color.rune-panel.link`, minimum 44 pt touch target).
+- Runes and transliteration remain selectable for copying.
+
+## Tokens
+
+- `color.rune-panel.bg`, `color.rune-panel.fg`, `color.rune-panel.meta`, `color.rune-panel.link`, `color.rune-panel.hover`
+- `font.size.rune-panel` (44 desktop / 34 phone), `font.tracking.rune-panel` (`0.06em`), `radius.rune-panel` (14)
+
+## Platform Mapping
+
+- **Web:** `.rune-panel`, `.entry-rune-panel`, `.inscription-rune-panel`
+- **iOS:** `RunePanel(runes:transliteration:scriptName:status:actionTitle:action:)`
+
+## Screenshots
+
+- Web (light / night): `../screenshots/web-entry-light.png`, `../screenshots/web-entry-night.png`
+- iOS (light / night): `../screenshots/ios-rune-panel-light.png`, `../screenshots/ios-rune-panel-dark.png`
+
+## Screenshots
+
+| Platform | Light | Night |
+| --- | --- | --- |
+| iOS | ![iOS light](../screenshots/ios/ios-rune-panel-light.png) | ![iOS night](../screenshots/ios/ios-rune-panel-dark.png) |
+| Web | ![Web light](../screenshots/web/entry-light.png) | ![Web night](../screenshots/web/entry-dark.png) |

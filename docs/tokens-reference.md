@@ -32,6 +32,24 @@ This reference is generated directly from the DTCG 2025.10 source files in `toke
 | `color.nav.active.fg` | `#F6F4EF` | `#161513` | `--wurda-color-nav-active-fg` | `WurdaColor.navActiveFg` | `WurdaColors.navActiveFg` |
 | `color.focus` | `#9A3324` | `#E08A72` | `--wurda-color-focus` | `WurdaColor.focus` | `WurdaColors.focus` |
 
+## Font Families
+
+| Token | Stack | Web CSS |
+| --- | --- | --- |
+| `font.family.ui` | Inter, system-ui, -apple-system, sans-serif | `--wurda-font-family-ui` |
+| `font.family.lemma` | Source Serif 4, Georgia, serif | `--wurda-font-family-lemma` |
+| `font.family.runic` | Noto Sans Runic, serif | `--wurda-font-family-runic` |
+| `font.family.gothic` | Noto Sans Gothic, serif | `--wurda-font-family-gothic` |
+
+## Font Weights
+
+| Token | Weight | Web CSS |
+| --- | --- | --- |
+| `font.weight.regular` | 400 | `--wurda-font-weight-regular` |
+| `font.weight.medium` | 500 | `--wurda-font-weight-medium` |
+| `font.weight.semibold` | 600 | `--wurda-font-weight-semibold` |
+| `font.weight.bold` | 700 | `--wurda-font-weight-bold` |
+
 ## Font Sizes
 
 Web values are emitted in `rem` using a 16 px root font size. iOS uses points with Dynamic Type scaling; Android uses `sp`.
@@ -49,6 +67,33 @@ Web values are emitted in `rem` using a 16 px root font size. iOS uses points wi
 | `font.size.section-heading` | 13 | `--wurda-font-size-section-heading` (0.8125rem) | `WurdaFontMetrics.sectionHeadingSize` | `WurdaFontMetricsSp.sectionHeading` |
 | `font.size.rune-panel` | 44 | `--wurda-font-size-rune-panel` (2.75rem) | `WurdaFontMetrics.runePanelSize` | `WurdaFontMetricsSp.runePanel` |
 | `font.size.rune-panel-compact` | 34 | `--wurda-font-size-rune-panel-compact` (2.125rem) | `WurdaFontMetrics.runePanelCompactSize` | `WurdaFontMetricsSp.runePanelCompact` |
+
+## Font Scale
+
+| Token | Value | Web CSS | Swift | Kotlin |
+| --- | --- | --- | --- | --- |
+| `font.scale.rune-inline` | 1.1 | `--wurda-font-scale-rune-inline` | `WurdaFontMetrics.runeInlineScale` | `WurdaFontMetricsSp.runeInlineScale` |
+
+## Letter Spacing (Tracking)
+
+| Token | Value | Web CSS | Swift | Kotlin |
+| --- | --- | --- | --- | --- |
+| `font.tracking.section-heading` | 0.08em | `--wurda-font-tracking-section-heading` | `WurdaFontMetrics.sectionHeadingTrackingEm` | `WurdaFontMetricsSp.sectionHeadingTrackingEm` |
+| `font.tracking.rune-panel` | 0.06em | `--wurda-font-tracking-rune-panel` | `WurdaFontMetrics.runePanelTrackingEm` | `WurdaFontMetricsSp.runePanelTrackingEm` |
+
+## Line Heights
+
+| Token | Value | Web CSS |
+| --- | --- | --- |
+| `font.line-height.headword` | 1.05 | `--wurda-line-height-headword` |
+| `font.line-height.title` | 1.15 | `--wurda-line-height-title` |
+| `font.line-height.heading` | 1.25 | `--wurda-line-height-heading` |
+| `font.line-height.lemma-list` | 1.25 | `--wurda-line-height-lemma-list` |
+| `font.line-height.body` | 1.5 | `--wurda-line-height-body` |
+| `font.line-height.small` | 1.4 | `--wurda-line-height-small` |
+| `font.line-height.label` | 1.4 | `--wurda-line-height-label` |
+| `font.line-height.section-heading` | 1.3 | `--wurda-line-height-section-heading` |
+| `font.line-height.rune-panel` | 1.15 | `--wurda-line-height-rune-panel` |
 
 ## Spacing
 
