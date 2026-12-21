@@ -6,11 +6,14 @@ import WurdaDesign
 
 #if canImport(AppKit)
 import AppKit
+#elseif canImport(UIKit) && !os(watchOS)
+import UIKit
 #endif
 
 @MainActor
 final class ComponentSnapshotTests: XCTestCase {
     private let recordMode = ProcessInfo.processInfo.environment["RECORD_SNAPSHOTS"] == "1"
+    private let iosScreenshotsDir = ProcessInfo.processInfo.environment["IOS_SCREENSHOTS_DIR"]
 
     private let matrix: [(name: String, scheme: ColorScheme, size: DynamicTypeSize)] = [
         ("light-default", .light, .large),
@@ -41,8 +44,7 @@ final class ComponentSnapshotTests: XCTestCase {
 
             #if canImport(AppKit)
             let hosting = NSHostingView(rootView: view)
-            let appearance = NSAppearance(named: variant.scheme == .dark ? .darkAqua : .aqua)
-            hosting.appearance = appearance
+            hosting.appearance = NSAppearance(named: variant.scheme == .dark ? .darkAqua : .aqua)
             let fitting = hosting.fittingSize
             hosting.frame = NSRect(origin: .zero, size: CGSize(width: width, height: max(fitting.height, 44)))
             hosting.layoutSubtreeIfNeeded()
@@ -55,6 +57,22 @@ final class ComponentSnapshotTests: XCTestCase {
                 file: file,
                 testName: testName
             )
+            #elseif canImport(UIKit) && !os(watchOS)
+            if variant.size == .large, let outDir = iosScreenshotsDir {
+                let mode = variant.scheme == .dark ? "dark" : "light"
+                let renderer = ImageRenderer(content: view)
+                renderer.scale = 2.0
+                let traits = UITraitCollection(userInterfaceStyle: variant.scheme == .dark ? .dark : .light)
+                var rendered: UIImage?
+                traits.performAsCurrent {
+                    rendered = renderer.uiImage
+                }
+                if let png = rendered?.pngData() {
+                    let dirURL = URL(fileURLWithPath: outDir, isDirectory: true)
+                    try? FileManager.default.createDirectory(at: dirURL, withIntermediateDirectories: true)
+                    try? png.write(to: dirURL.appendingPathComponent("ios-\(componentName)-\(mode).png"))
+                }
+            }
             #endif
         }
     }
@@ -151,4 +169,97 @@ final class ComponentSnapshotTests: XCTestCase {
             }
         }
     }
+
+    #if canImport(UIKit) && !os(watchOS)
+    func testGalleryIOSScreenshots() throws {
+        guard let outDir = iosScreenshotsDir else { return }
+        WurdaNavigationAppearance.apply()
+        let dirURL = URL(fileURLWithPath: outDir, isDirectory: true)
+        try FileManager.default.createDirectory(at: dirURL, withIntermediateDirectories: true)
+
+        for scheme in [ColorScheme.light, ColorScheme.dark] {
+            let mode = scheme == .dark ? "dark" : "light"
+            let gallery = VStack(alignment: .leading, spacing: WurdaSpace.s5) {
+                HStack {
+                    Text("Wurda Design")
+                        .font(WurdaTypography.title)
+                        .foregroundStyle(WurdaColor.textPrimary)
+                    Spacer()
+                }
+                SearchField(text: .constant(WurdaSampleData.wulfazLemma))
+                HeadwordHeader(
+                    lemma: WurdaSampleData.wulfazLemma,
+                    status: .reconstructed,
+                    classLine: WurdaSampleData.wulfazClass
+                )
+                RunePanel(
+                    runes: WurdaSampleData.wulfazRunes,
+                    transliteration: WurdaSampleData.wulfazTransliteration,
+                    scriptName: WurdaSampleData.wulfazScriptName,
+                    status: .reconstructed,
+                    actionTitle: "Open in Runes",
+                    action: {}
+                )
+                SectionCard(title: "Attested example") {
+                    ResultRow(
+                        lemma: WurdaSampleData.hornaLemma,
+                        gloss: "horn",
+                        partOfSpeech: WurdaSampleData.hornaInscription,
+                        status: .attested
+                    )
+                    RunePanel(
+                        runes: WurdaSampleData.hornaRunes,
+                        transliteration: WurdaSampleData.hornaTransliteration,
+                        scriptName: WurdaSampleData.hornaScriptName,
+                        status: .attested
+                    )
+                }
+                SectionCard(title: "Forms") {
+                    FormsTable(rows: WurdaSampleData.wulfazForms)
+                }
+                SectionCard(title: "Descendants", isAside: true) {
+                    DescendantsTree(nodes: WurdaSampleData.wulfazDescendants)
+                }
+                SectionCard(title: "Buttons") {
+                    HStack(spacing: WurdaSpace.s3) {
+                        Button("Search") {}.buttonStyle(WurdaPrimaryButtonStyle())
+                        Button("Copy") {}.buttonStyle(WurdaSecondaryButtonStyle())
+                        Button("Runes") {}.buttonStyle(WurdaPlainButtonStyle())
+                    }
+                }
+                HStack {
+                    ForEach(WurdaTab.allCases) { tab in
+                        VStack(spacing: 4) {
+                            Image(systemName: tab.systemImage)
+                                .foregroundStyle(tab == .search ? WurdaColor.accent : WurdaColor.textMuted)
+                            Text(tab.rawValue)
+                                .font(WurdaTypography.label)
+                                .foregroundStyle(tab == .search ? WurdaColor.accent : WurdaColor.textMuted)
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                }
+                .padding(.vertical, WurdaSpace.s3)
+                .background(WurdaColor.bgSurface)
+                .overlay(alignment: .top) { Divider().overlay(WurdaColor.border) }
+            }
+            .padding(WurdaSpace.s4)
+            .frame(width: 393, alignment: .leading)
+            .background(WurdaColor.bgPage)
+            .tint(WurdaColor.accent)
+            .environment(\.colorScheme, scheme)
+
+            let renderer = ImageRenderer(content: gallery)
+            renderer.scale = 2.0
+            let traits = UITraitCollection(userInterfaceStyle: scheme == .dark ? .dark : .light)
+            var rendered: UIImage?
+            traits.performAsCurrent {
+                rendered = renderer.uiImage
+            }
+            if let png = rendered?.pngData() {
+                try png.write(to: dirURL.appendingPathComponent("ios-gallery-\(mode).png"))
+            }
+        }
+    }
+    #endif
 }
