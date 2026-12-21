@@ -23,7 +23,7 @@ public struct DescendantsTree: View {
         } else if containsRunic(node.term) {
             Text(node.term).wurdaRunicFont()
         } else {
-            Text(node.term).font(WurdaTypography.lemmaForm)
+            Text(WurdaTypography.lemmaDisplayString(node.term)).font(WurdaTypography.lemmaForm)
         }
     }
 

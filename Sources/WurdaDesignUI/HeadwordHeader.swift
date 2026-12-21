@@ -19,7 +19,7 @@ public struct HeadwordHeader: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: WurdaSpace.s2) {
-            Text(displayLemma)
+            Text(WurdaTypography.lemmaDisplayString(displayLemma))
                 .font(WurdaTypography.headwordCompact)
                 .foregroundStyle(WurdaColor.textPrimary)
                 .textSelection(.enabled)

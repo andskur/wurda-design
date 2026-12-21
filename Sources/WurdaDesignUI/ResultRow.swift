@@ -22,7 +22,7 @@ public struct ResultRow: View {
     public var body: some View {
         HStack(alignment: .top, spacing: WurdaSpace.s3) {
             VStack(alignment: .leading, spacing: WurdaSpace.s1) {
-                Text(lemma)
+                Text(WurdaTypography.lemmaDisplayString(lemma))
                     .font(WurdaTypography.lemmaList)
                     .foregroundStyle(WurdaColor.textPrimary)
                 Text(gloss)
