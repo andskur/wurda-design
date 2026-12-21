@@ -17,6 +17,9 @@ jobs:
   changes:
     name: Detect changed paths
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
       swift: ${{ steps.filter.outputs.swift }}
     steps:
@@ -127,10 +130,14 @@ jobs:
     name: CI Gate
     runs-on: ubuntu-latest
     if: always()
-    needs: [tokens-and-build, swift]
+    needs: [changes, tokens-and-build, swift]
     steps:
       - name: Check job outcomes
         run: |
+          if [ "${{ needs.changes.result }}" != "success" ]; then
+            echo "Detect changed paths failed: ${{ needs.changes.result }}" >&2
+            exit 1
+          fi
           if [ "${{ needs.tokens-and-build.result }}" != "success" ]; then
             echo "Tokens, Contrast, and Build failed: ${{ needs.tokens-and-build.result }}" >&2
             exit 1
