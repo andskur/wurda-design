@@ -9,10 +9,12 @@ let package = Package(
         .watchOS(.v10),
     ],
     products: [
-        .library(
-            name: "WurdaDesign",
-            targets: ["WurdaDesign"]
-        ),
+        .library(name: "WurdaDesign", targets: ["WurdaDesign"]),
+        .library(name: "WurdaDesignUI", targets: ["WurdaDesignUI"]),
+        .executable(name: "WurdaDesignGallery", targets: ["WurdaDesignGallery"]),
+    ],
+    dependencies: [
+        .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", exact: "1.19.7"),
     ],
     targets: [
         .target(
@@ -22,10 +24,30 @@ let package = Package(
                 .process("Resources"),
             ]
         ),
+        .target(
+            name: "WurdaDesignUI",
+            dependencies: ["WurdaDesign"],
+            path: "Sources/WurdaDesignUI"
+        ),
+        .executableTarget(
+            name: "WurdaDesignGallery",
+            dependencies: ["WurdaDesign", "WurdaDesignUI"],
+            path: "Sources/WurdaDesignGallery"
+        ),
         .testTarget(
             name: "WurdaDesignTests",
             dependencies: ["WurdaDesign"],
             path: "Tests/WurdaDesignTests"
+        ),
+        .testTarget(
+            name: "WurdaDesignUITests",
+            dependencies: [
+                "WurdaDesign",
+                "WurdaDesignUI",
+                .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
+            ],
+            path: "Tests/WurdaDesignUITests",
+            exclude: ["__Snapshots__"]
         ),
     ]
 )
