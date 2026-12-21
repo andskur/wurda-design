@@ -3,6 +3,12 @@ import SwiftUI
 /// Dynamic Type text styles built with bundled fonts.
 /// Runic and Gothic text always set their bundled font explicitly.
 public enum WurdaTypography {
+    /// Normalizes lemma and form text to NFD so Source Serif 4 4.005R shapes
+    /// precomposed U+01EB and U+01ED via its bundled GPOS mark anchors without fallback.
+    public static func lemmaDisplayString(_ text: String) -> String {
+        text.decomposedStringWithCanonicalMapping
+    }
+
     public static func custom(
         _ face: WurdaFontFace,
         size: CGFloat,

@@ -106,7 +106,7 @@ struct WurdaDesignTests {
     func lemmaAndGothicGlyphCoverage() {
         WurdaFonts.registerAll()
         let serif = CTFontCreateWithName(WurdaFonts.sourceSerifRegular.postScriptName as CFString, 16, nil)
-        #expect(Self.missingCodepoints(in: serif, text: "ąōūþð\u{0302}\u{0328}").isEmpty)
+        #expect(Self.missingCodepoints(in: serif, text: WurdaTypography.lemmaDisplayString("ǫǭǫ\u{0302}ąōūþð\u{0302}\u{0328}")).isEmpty)
         let gothic = CTFontCreateWithName(WurdaFonts.notoSansGothic.postScriptName as CFString, 16, nil)
         #expect(Self.missingCodepoints(in: gothic, text: "𐍅𐌿𐌻𐍆𐍃").isEmpty)
     }
