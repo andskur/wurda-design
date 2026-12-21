@@ -2,6 +2,7 @@
   "name": "@wurda/design",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Shared design system tokens, fonts, and native themes for Wurda",
   "files": [

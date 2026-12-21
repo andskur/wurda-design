@@ -2,7 +2,7 @@
 
 Shared design system tokens, bundled fonts, native theme packages, and documentation for Wurda across web, iOS, and Android.
 
-Status: private pre-release. No packages are published yet, and there is no code licence file until launch. Bundled fonts keep their SIL Open Font License 1.1 files under `fonts/<family>/OFL.txt` and are combined in [`FONT-NOTICES.md`](FONT-NOTICES.md).
+The code, tokens and generated packages are under the MIT License, see [LICENSE](LICENSE). No packages are published to a registry yet: consume them by git commit as described in [Platform Consumption](docs/platforms.md). Bundled fonts keep their SIL Open Font License 1.1 files under `fonts/<family>/OFL.txt` and are combined in [`FONT-NOTICES.md`](FONT-NOTICES.md).
 
 ## Documentation
 
