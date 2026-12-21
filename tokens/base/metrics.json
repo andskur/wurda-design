@@ -1,0 +1,30 @@
+{
+  "space": {
+    "$type": "dimension",
+    "1": { "$value": { "value": 4, "unit": "px" } },
+    "2": { "$value": { "value": 8, "unit": "px" } },
+    "3": { "$value": { "value": 12, "unit": "px" } },
+    "4": { "$value": { "value": 16, "unit": "px" } },
+    "5": { "$value": { "value": 20, "unit": "px" } },
+    "6": { "$value": { "value": 24, "unit": "px" } },
+    "8": { "$value": { "value": 32, "unit": "px" } }
+  },
+  "radius": {
+    "$type": "dimension",
+    "control": { "$value": { "value": 10, "unit": "px" } },
+    "card": { "$value": { "value": 12, "unit": "px" } },
+    "rune-panel": { "$value": { "value": 14, "unit": "px" } },
+    "pill": {
+      "$value": { "value": 9999, "unit": "px" },
+      "$description": "Full pill radius (11 px capsule on 22 px height controls, 9999 px on CSS)."
+    },
+    "nav-pill": { "$value": { "value": 8, "unit": "px" } }
+  },
+  "layout": {
+    "$type": "dimension",
+    "max-width": { "$value": { "value": 1120, "unit": "px" } },
+    "gutter": { "$value": { "value": 32, "unit": "px" } },
+    "compact-breakpoint": { "$value": { "value": 600, "unit": "px" } },
+    "min-touch-target": { "$value": { "value": 44, "unit": "px" } }
+  }
+}

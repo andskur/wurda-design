@@ -1,0 +1,107 @@
+{
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "ui": {
+        "$value": ["Inter", "system-ui", "-apple-system", "sans-serif"],
+        "$description": "Interface sans-serif font."
+      },
+      "lemma": {
+        "$value": ["Source Serif 4", "Georgia", "serif"],
+        "$description": "Headwords, lemmas, and inflected forms."
+      },
+      "runic": {
+        "$value": ["Noto Sans Runic", "serif"],
+        "$description": "Sole runic script font. Always set explicitly."
+      },
+      "gothic": {
+        "$value": ["Noto Sans Gothic", "serif"],
+        "$description": "Gothic script font. Always set explicitly."
+      }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "regular": { "$value": 400 },
+      "medium": { "$value": 500 },
+      "semibold": { "$value": 600 },
+      "bold": { "$value": 700 }
+    },
+    "size": {
+      "$type": "dimension",
+      "headword": {
+        "$value": { "value": 52, "unit": "px" },
+        "$description": "Entry headword size on desktop and tablet."
+      },
+      "headword-compact": {
+        "$value": { "value": 36, "unit": "px" },
+        "$description": "Entry headword size on phones."
+      },
+      "title": {
+        "$value": { "value": 28, "unit": "px" },
+        "$description": "Top-level view title."
+      },
+      "heading": {
+        "$value": { "value": 20, "unit": "px" },
+        "$description": "Card or subsection heading."
+      },
+      "lemma-list": {
+        "$value": { "value": 20, "unit": "px" },
+        "$description": "Lemma displayed inside search result rows."
+      },
+      "body": {
+        "$value": { "value": 16, "unit": "px" },
+        "$description": "Default body prose size."
+      },
+      "small": {
+        "$value": { "value": 13, "unit": "px" },
+        "$description": "Supporting metadata and captions."
+      },
+      "label": {
+        "$value": { "value": 12, "unit": "px" },
+        "$description": "Badge and pill labels."
+      },
+      "section-heading": {
+        "$value": { "value": 13, "unit": "px" },
+        "$description": "Uppercase tracked section heading."
+      },
+      "rune-panel": {
+        "$value": { "value": 44, "unit": "px" },
+        "$description": "Display runes inside the rune panel on desktop."
+      },
+      "rune-panel-compact": {
+        "$value": { "value": 34, "unit": "px" },
+        "$description": "Display runes inside the rune panel on phones."
+      }
+    },
+    "scale": {
+      "$type": "number",
+      "rune-inline": {
+        "$value": 1.1,
+        "$description": "Scale factor for inline runes relative to surrounding text."
+      }
+    },
+    "tracking": {
+      "$type": "number",
+      "section-heading": {
+        "$value": 0.08,
+        "$description": "Letter spacing in em for uppercase section headings."
+      },
+      "rune-panel": {
+        "$value": 0.06,
+        "$description": "Letter spacing in em for display runes inside rune panels."
+      }
+    },
+    "line-height": {
+      "$type": "number",
+      "headword": { "$value": 1.05 },
+      "title": { "$value": 1.15 },
+      "heading": { "$value": 1.25 },
+      "lemma-list": { "$value": 1.25 },
+      "body": { "$value": 1.5 },
+      "small": { "$value": 1.4 },
+      "label": { "$value": 1.4 },
+      "section-heading": { "$value": 1.3 },
+      "rune-panel": { "$value": 1.15 }
+    }
+  }
+}

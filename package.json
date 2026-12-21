@@ -1,0 +1,31 @@
+{
+  "name": "@wurda/design",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared design system tokens, fonts, and native themes for Wurda",
+  "files": [
+    "web/",
+    "FONT-NOTICES.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./web/index.d.ts",
+      "import": "./web/index.js",
+      "default": "./web/index.js"
+    },
+    "./tokens.css": "./web/tokens.css",
+    "./fonts.css": "./web/fonts.css",
+    "./fonts/*": "./web/fonts/*"
+  },
+  "scripts": {
+    "validate": "node build/validate-tokens.mjs",
+    "contrast": "node build/check-contrast.mjs",
+    "build": "node build/build.mjs",
+    "check": "npm run validate && npm run contrast && npm run build"
+  },
+  "devDependencies": {
+    "style-dictionary": "5.8.1",
+    "typescript": "6.0.3"
+  }
+}

@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  tokens-and-build:
+    name: Tokens, Contrast, and Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check for tracker ids and personal names
+        run: |
+          # Patterns are split with '' so this file does not match itself.
+          pattern='\bS''F-[0-9]+\b|\bAndre''w\b'
+          if git grep -nIE "$pattern" -- .; then
+            echo "::error::Tracked files contain tracker ids or personal names. Remove them before merging." >&2
+            exit 1
+          fi
+
+      - name: Install actionlint
+        run: |
+          curl -fsSLO https://github.com/rhysd/actionlint/releases/download/v1.7.7/actionlint_1.7.7_linux_amd64.tar.gz
+          echo "023070a287cd8cccd71515fedc843f1985bf96c436b7effaecce67290e7e0757  actionlint_1.7.7_linux_amd64.tar.gz" | sha256sum -c -
+          tar -xzf actionlint_1.7.7_linux_amd64.tar.gz actionlint
+          sudo mv actionlint /usr/local/bin/actionlint
+          rm actionlint_1.7.7_linux_amd64.tar.gz
+
+      - name: Validate workflows
+        run: |
+          actionlint
+          if grep -rn '@''main' .github; then
+            echo "ERROR: mutable branch ref found under .github" >&2
+            exit 1
+          fi
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate tokens and font glyph coverage
+        run: npm run validate
+
+      - name: Check WCAG contrast ratios
+        run: npm run contrast
+
+      - name: Rebuild generated outputs and verify no diff
+        run: |
+          npm run build
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "::error::Generated outputs are stale or untracked files were produced." >&2
+            git status --short >&2
+            git diff >&2
+            exit 1
+          fi
+
+  ci-gate:
+    name: CI Gate
+    runs-on: ubuntu-latest
+    if: always()
+    needs: [tokens-and-build]
+    steps:
+      - name: Check job outcomes
+        run: |
+          if [ "${{ needs.tokens-and-build.result }}" != "success" ]; then
+            echo "Tokens, Contrast, and Build failed: ${{ needs.tokens-and-build.result }}" >&2
+            exit 1
+          fi
