@@ -12,6 +12,12 @@ public struct SearchField: View {
         self.onSubmit = onSubmit
     }
 
+    public var voiceOverLabel: String {
+        prompt
+    }
+
+    public static let clearButtonVoiceOverLabel = "Clear search"
+
     public var body: some View {
         HStack(spacing: WurdaSpace.s2) {
             Image(systemName: "magnifyingglass")
@@ -23,7 +29,7 @@ public struct SearchField: View {
                 .foregroundStyle(WurdaColor.textPrimary)
                 .textFieldStyle(.plain)
                 .onSubmit { onSubmit?() }
-                .accessibilityLabel(Text(prompt))
+                .accessibilityLabel(Text(voiceOverLabel))
 
             if !text.isEmpty {
                 Button {
@@ -34,7 +40,7 @@ public struct SearchField: View {
                         .frame(minWidth: WurdaLayout.minTouchTarget, minHeight: WurdaLayout.minTouchTarget)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(Text("Clear search"))
+                .accessibilityLabel(Text(Self.clearButtonVoiceOverLabel))
             }
         }
         .padding(.leading, WurdaSpace.s3)

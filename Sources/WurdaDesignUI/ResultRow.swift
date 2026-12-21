@@ -19,6 +19,10 @@ public struct ResultRow: View {
         self.status = status
     }
 
+    public var voiceOverLabel: String {
+        "\(lemma), \(gloss), \(partOfSpeech), \(status.displayName)"
+    }
+
     public var body: some View {
         HStack(alignment: .top, spacing: WurdaSpace.s3) {
             VStack(alignment: .leading, spacing: WurdaSpace.s1) {
@@ -38,7 +42,7 @@ public struct ResultRow: View {
         .padding(.vertical, WurdaSpace.s3)
         .frame(maxWidth: .infinity, minHeight: WurdaLayout.minTouchTarget, alignment: .leading)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text("\(lemma), \(gloss), \(partOfSpeech), \(status.displayName)"))
+        .accessibilityLabel(Text(voiceOverLabel))
     }
 }
 

@@ -27,6 +27,12 @@ public struct DescendantsTree: View {
         }
     }
 
+    public static let treeVoiceOverLabel = "Descendants tree"
+
+    public static func voiceOverLabel(for node: WurdaDescendantNode) -> String {
+        "\(node.languageCode), \(node.term)"
+    }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: WurdaSpace.s2) {
             ForEach(nodes) { node in
@@ -40,12 +46,12 @@ public struct DescendantsTree: View {
                 }
                 .padding(.leading, CGFloat(node.level) * WurdaSpace.s4)
                 .accessibilityElement(children: .combine)
-                .accessibilityLabel(Text("\(node.languageCode), \(node.term)"))
+                .accessibilityLabel(Text(Self.voiceOverLabel(for: node)))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text("Descendants tree"))
+        .accessibilityLabel(Text(Self.treeVoiceOverLabel))
     }
 }
 

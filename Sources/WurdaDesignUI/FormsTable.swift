@@ -16,6 +16,10 @@ public struct FormsTableGrid: View {
         self.pluralHeader = pluralHeader
     }
 
+    public func voiceOverLabel(for row: WurdaFormRow) -> String {
+        "\(row.label), \(singularHeader) \(row.singular), \(pluralHeader) \(row.plural)"
+    }
+
     public var body: some View {
         Grid(alignment: .leading, horizontalSpacing: WurdaSpace.s4, verticalSpacing: WurdaSpace.s2) {
             GridRow {
@@ -40,7 +44,7 @@ public struct FormsTableGrid: View {
                         .textSelection(.enabled)
                 }
                 .accessibilityElement(children: .combine)
-                .accessibilityLabel(Text("\(row.label), \(singularHeader) \(row.singular), \(pluralHeader) \(row.plural)"))
+                .accessibilityLabel(Text(voiceOverLabel(for: row)))
                 if row.id != rows.last?.id {
                     Divider().gridCellUnsizedAxes(.horizontal).overlay(WurdaColor.border)
                 }
@@ -65,12 +69,14 @@ public struct FormsTable: View {
         self.pluralHeader = pluralHeader
     }
 
+    public static let tableVoiceOverLabel = "Inflected forms table"
+
     public var body: some View {
         ScrollView(.horizontal, showsIndicators: true) {
             FormsTableGrid(rows: rows, singularHeader: singularHeader, pluralHeader: pluralHeader)
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text("Inflected forms table"))
+        .accessibilityLabel(Text(Self.tableVoiceOverLabel))
     }
 }
 

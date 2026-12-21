@@ -182,6 +182,28 @@ final class ComponentSnapshotTests: XCTestCase {
         }
     }
 
+    func testTabBarThemingSnapshots() {
+        assertMatrix("tab-bar") {
+            HStack(spacing: 0) {
+                ForEach(WurdaTab.allCases) { tab in
+                    VStack(spacing: WurdaSpace.s1) {
+                        Image(systemName: tab.systemImage)
+                            .foregroundStyle(tab == .search ? WurdaColor.accent : WurdaColor.textMuted)
+                        Text(tab.rawValue)
+                            .font(WurdaTypography.label)
+                            .foregroundStyle(tab == .search ? WurdaColor.accent : WurdaColor.textMuted)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: WurdaLayout.minTouchTarget)
+                }
+            }
+            .padding(.vertical, WurdaSpace.s2)
+            .background(WurdaColor.bgSurface)
+            .overlay(alignment: .top) { Divider().overlay(WurdaColor.border) }
+        }
+    }
+
     #if canImport(UIKit) && !os(watchOS)
     func testGalleryIOSScreenshots() throws {
         guard let outDir = iosScreenshotsDir else { return }

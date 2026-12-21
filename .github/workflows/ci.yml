@@ -126,6 +126,16 @@ jobs:
           restore-keys: |
             swift-${{ runner.os }}-
 
+      - name: Record tab-bar macos-15 snapshots (temporary)
+        run: |
+          TEST_RUNNER_RECORD_SNAPSHOTS=1 xcodebuild test -scheme WurdaDesign-Package -destination 'platform=macOS' -derivedDataPath .build/derivedData -only-testing:WurdaDesignUITests/ComponentSnapshotTests/testTabBarThemingSnapshots || true
+
+      - name: Upload recorded tab-bar macos-15 snapshots (temporary)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: macos15-tabbar-snapshots
+          path: Tests/WurdaDesignUITests/__Snapshots__/ComponentSnapshotTests/testTabBarThemingSnapshots.*.png
+
       - name: Build and test Swift package
         run: |
           swift build

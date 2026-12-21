@@ -16,6 +16,10 @@ public struct LabelPill: View {
         status == .attested ? WurdaColor.labelAttestedFg : WurdaColor.labelReconstructedFg
     }
 
+    public var voiceOverLabel: String {
+        "Status: \(status.displayName)"
+    }
+
     public var body: some View {
         Text(status.displayName)
             .font(WurdaTypography.label)
@@ -23,7 +27,7 @@ public struct LabelPill: View {
             .padding(.horizontal, WurdaSpace.s2 + 2)
             .padding(.vertical, WurdaSpace.s1)
             .background(Capsule().fill(background))
-            .accessibilityLabel(Text("Status: \(status.displayName)"))
+            .accessibilityLabel(Text(voiceOverLabel))
     }
 }
 

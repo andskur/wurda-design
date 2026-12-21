@@ -14,6 +14,10 @@ public struct RuneKey: View {
         self.action = action
     }
 
+    public var voiceOverLabel: String {
+        "\(scriptName) rune \(letter)"
+    }
+
     public var body: some View {
         Button(action: action) {
             VStack(spacing: 2) {
@@ -36,7 +40,7 @@ public struct RuneKey: View {
             )
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text("\(scriptName) rune \(letter)"))
+        .accessibilityLabel(Text(voiceOverLabel))
     }
 }
 
@@ -58,6 +62,10 @@ public struct RuneKeyboardGrid: View {
         self.onKeyTap = onKeyTap
     }
 
+    public var voiceOverLabel: String {
+        "\(scriptName) rune keyboard"
+    }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: WurdaSpace.s2) {
             Text(scriptName)
@@ -74,7 +82,7 @@ public struct RuneKeyboardGrid: View {
             }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text("\(scriptName) rune keyboard"))
+        .accessibilityLabel(Text(voiceOverLabel))
     }
 }
 

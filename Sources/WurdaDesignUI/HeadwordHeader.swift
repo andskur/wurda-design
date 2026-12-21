@@ -17,6 +17,10 @@ public struct HeadwordHeader: View {
         return status == .reconstructed ? "*\(stripped)" : stripped
     }
 
+    public var voiceOverLabel: String {
+        "\(displayLemma), \(status.displayName)"
+    }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: WurdaSpace.s2) {
             Text(WurdaTypography.lemmaDisplayString(displayLemma))
@@ -24,7 +28,7 @@ public struct HeadwordHeader: View {
                 .foregroundStyle(WurdaColor.textPrimary)
                 .textSelection(.enabled)
                 .accessibilityAddTraits(.isHeader)
-                .accessibilityLabel(Text("\(displayLemma), \(status.displayName)"))
+                .accessibilityLabel(Text(voiceOverLabel))
 
             LabelPill(status)
 

@@ -25,19 +25,34 @@ public struct RunePanel: View {
         self.action = action
     }
 
+    public var runesVoiceOverLabel: String {
+        "\(scriptName) runes: \(transliteration)"
+    }
+
+    public var transliterationVoiceOverLabel: String {
+        "Transliteration: \(transliteration)"
+    }
+
+    public var voiceOverLabel: String {
+        if let status {
+            return "\(scriptName) rune panel, \(transliteration), \(status.displayName)"
+        }
+        return "\(scriptName) rune panel, \(transliteration)"
+    }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: WurdaSpace.s2) {
             Text(runes)
                 .wurdaRunePanelFont(compact: true)
                 .foregroundStyle(WurdaColor.runePanelFg)
                 .textSelection(.enabled)
-                .accessibilityLabel(Text("\(scriptName) runes: \(transliteration)"))
+                .accessibilityLabel(Text(runesVoiceOverLabel))
 
             Text(transliteration)
                 .font(WurdaTypography.lemmaForm)
                 .foregroundStyle(WurdaColor.runePanelMeta)
                 .textSelection(.enabled)
-                .accessibilityLabel(Text("Transliteration: \(transliteration)"))
+                .accessibilityLabel(Text(transliterationVoiceOverLabel))
 
             HStack(spacing: WurdaSpace.s2) {
                 if let status {
@@ -64,7 +79,7 @@ public struct RunePanel: View {
                 .fill(WurdaColor.runePanelBg)
         )
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text("\(scriptName) rune panel"))
+        .accessibilityLabel(Text(voiceOverLabel))
     }
 }
 

@@ -3,6 +3,10 @@ import Testing
 import WurdaDesign
 @testable import WurdaDesignUI
 
+#if canImport(AppKit)
+import AppKit
+#endif
+
 @Suite("WurdaDesignUI Accessibility and Rules")
 struct AccessibilityTests {
     @Test("LabelPill exposes both statuses as explicit words")
@@ -60,7 +64,70 @@ struct AccessibilityTests {
         #expect(WurdaLayout.minTouchTarget >= 44)
     }
 
-    @Test("All component views render non-empty accessibility trees on macOS/iOS")
+    @Test("Every component defines clear VoiceOver labels including status, transliteration, and script name")
+    @MainActor
+    func componentsExposeVoiceOverLabels() {
+        #expect(LabelPill(.attested).voiceOverLabel == "Status: attested")
+        #expect(LabelPill(.reconstructed).voiceOverLabel == "Status: reconstructed")
+
+        let panel = RunePanel(
+            runes: WurdaSampleData.wulfazRunes,
+            transliteration: WurdaSampleData.wulfazTransliteration,
+            scriptName: WurdaSampleData.wulfazScriptName,
+            status: .reconstructed,
+            actionTitle: "Open in Runes",
+            action: {}
+        )
+        #expect(panel.runesVoiceOverLabel == "Elder Futhark runes: wulfaz")
+        #expect(panel.transliterationVoiceOverLabel == "Transliteration: wulfaz")
+        #expect(panel.voiceOverLabel.contains("Elder Futhark"))
+        #expect(panel.voiceOverLabel.contains("wulfaz"))
+        #expect(panel.voiceOverLabel.contains("reconstructed"))
+
+        let header = HeadwordHeader(
+            lemma: WurdaSampleData.wulfazLemma,
+            status: .reconstructed,
+            classLine: WurdaSampleData.wulfazClass
+        )
+        #expect(header.voiceOverLabel == "*wulfaz, reconstructed")
+
+        let attestedHeader = HeadwordHeader(
+            lemma: WurdaSampleData.hornaLemma,
+            status: .attested,
+            classLine: WurdaSampleData.hornaInscription
+        )
+        #expect(attestedHeader.voiceOverLabel == "horna, attested")
+
+        let tableGrid = FormsTableGrid(rows: WurdaSampleData.wulfazForms)
+        #expect(FormsTable.tableVoiceOverLabel == "Inflected forms table")
+        #expect(tableGrid.voiceOverLabel(for: WurdaSampleData.wulfazForms[0]) == "Nominative, Singular wulfaz, Plural wulfōz, wulfōs")
+
+        let row = ResultRow(
+            lemma: WurdaSampleData.hornaLemma,
+            gloss: "horn",
+            partOfSpeech: WurdaSampleData.hornaInscription,
+            status: .attested
+        )
+        #expect(row.voiceOverLabel == "horna, horn, Gallehus horn (DR 12), attested")
+
+        #expect(DescendantsTree.treeVoiceOverLabel == "Descendants tree")
+        let gothicNode = WurdaSampleData.wulfazDescendants.last!
+        #expect(DescendantsTree.voiceOverLabel(for: gothicNode) == "got, 𐍅𐌿𐌻𐍆𐍃")
+
+        let runeKey = RuneKey(rune: "ᚠ", letter: "f") {}
+        #expect(runeKey.voiceOverLabel == "Elder Futhark rune f")
+        let grid = RuneKeyboardGrid(keys: Array(WurdaSampleData.elderFutharkSampleKeys.prefix(6))) { _ in }
+        #expect(grid.voiceOverLabel == "Elder Futhark rune keyboard")
+
+        let search = SearchField(text: .constant(WurdaSampleData.wulfazLemma))
+        #expect(search.voiceOverLabel == "Search lemma or meaning")
+        #expect(SearchField.clearButtonVoiceOverLabel == "Clear search")
+
+        // Verify navigation/tab appearance helper runs cleanly
+        WurdaNavigationAppearance.apply()
+    }
+
+    @Test("All component views render non-zero hosted layouts")
     @MainActor
     func componentsRenderHostedViews() {
         WurdaFonts.registerAll()
