@@ -1,8 +1,29 @@
 # wurda-design
 
-Shared design system tokens, bundled fonts, and native theme packages for Wurda across web, iOS, and Android.
+Shared design system tokens, bundled fonts, native theme packages, and documentation for Wurda across web, iOS, and Android.
 
 Status: private pre-release. No packages are published yet, and there is no code licence file until launch. Bundled fonts keep their SIL Open Font License 1.1 files under `fonts/<family>/OFL.txt` and are combined in [`FONT-NOTICES.md`](FONT-NOTICES.md).
+
+## Documentation
+
+- [Principles](docs/principles.md)
+- [Tokens and Themes](docs/tokens.md) and generated [Token Reference](docs/tokens-reference.md)
+- [Typography](docs/typography.md)
+- [Rune and Script Rules](docs/rune-and-script-rules.md)
+- [Platform Consumption and Material 3 Mapping](docs/platforms.md)
+- [Fonts and Licences](docs/fonts-and-licences.md)
+- Component specs:
+  [LabelPill](docs/components/label-pill.md),
+  [RunePanel](docs/components/rune-panel.md),
+  [HeadwordHeader](docs/components/headword-header.md),
+  [FormsTable](docs/components/forms-table.md),
+  [ResultRow](docs/components/result-row.md),
+  [DescendantsTree](docs/components/descendants-tree.md),
+  [RuneKeyboard](docs/components/rune-keyboard.md),
+  [SectionCard](docs/components/section-card.md),
+  [SearchField](docs/components/search-field.md),
+  [Buttons](docs/components/buttons.md),
+  [Navigation](docs/components/navigation.md)
 
 ## Layout
 
@@ -11,8 +32,8 @@ Status: private pre-release. No packages are published yet, and there is no code
 - `build/`: Style Dictionary configuration, DTCG validation, font glyph checks, WCAG contrast check, and `build/contrast-report.md`.
 - `web/`: Generated `@wurda/design` web package (`tokens.css`, `fonts.css`, `fonts/`, `index.js`, `index.d.ts`).
 - `Sources/WurdaDesign/`: Generated Swift Asset Catalog (`Colors.xcassets`), bundled TTF fonts, `FONT-NOTICES.md`, and `WurdaTokens.swift`.
-- `android/src/main/`: Generated Kotlin token constants (`WurdaTokens.kt`) and Android font resources (`res/font/`).
-- `docs/`: Generated token reference (`docs/tokens-reference.md`).
+- `android/src/main/`: Generated Kotlin token constants (`WurdaTokens.kt`), Material 3 Compose theme (`WurdaTheme`), and Android font resources (`res/font/`).
+- `docs/`: Design system specification, generated token reference, component docs, and light/night screenshots.
 
 ## Commands
 
