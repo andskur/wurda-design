@@ -515,6 +515,35 @@ const colorTable = colorEntries
   )
   .join("\n");
 
+const fontFamilyTable = ["ui", "lemma", "runic", "gothic"]
+  .map((k) => {
+    const tok = lightMap.get(`font.family.${k}`);
+    const val = (tok.$value ?? tok.value).join(", ");
+    return `| \`font.family.${k}\` | ${val} | \`--wurda-font-family-${k}\` |`;
+  })
+  .join("\n");
+
+const fontWeightTable = ["regular", "medium", "semibold", "bold"]
+  .map((k) => {
+    const w = lightMap.get(`font.weight.${k}`).$value ?? lightMap.get(`font.weight.${k}`).value;
+    return `| \`font.weight.${k}\` | ${w} | \`--wurda-font-weight-${k}\` |`;
+  })
+  .join("\n");
+
+const trackingTable = ["section-heading", "rune-panel"]
+  .map((k) => {
+    const t = lightMap.get(`font.tracking.${k}`).$value ?? lightMap.get(`font.tracking.${k}`).value;
+    return `| \`font.tracking.${k}\` | ${t}em | \`--wurda-font-tracking-${k}\` | \`WurdaFontMetrics.${toCamel(k)}TrackingEm\` | \`WurdaFontMetricsSp.${toCamel(k)}TrackingEm\` |`;
+  })
+  .join("\n");
+
+const lineHeightTable = lineHeightKeys
+  .map((k) => {
+    const lh = lightMap.get(`font.line-height.${k}`).$value ?? lightMap.get(`font.line-height.${k}`).value;
+    return `| \`font.line-height.${k}\` | ${lh} | \`--wurda-line-height-${k}\` |`;
+  })
+  .join("\n");
+
 const sizeTable = fontSizeKeys
   .map((k) => `| \`font.size.${k}\` | ${fontSizeObj[k]} | \`--wurda-font-size-${k}\` (${pxToRem(fontSizeObj[k])}) | \`WurdaFontMetrics.${toCamel(k)}Size\` | \`WurdaFontMetricsSp.${toCamel(k)}\` |`)
   .join("\n");
@@ -543,6 +572,18 @@ This reference is generated directly from the DTCG 2025.10 source files in \`tok
 | --- | --- | --- | --- | --- | --- |
 ${colorTable}
 
+## Font Families
+
+| Token | Stack | Web CSS |
+| --- | --- | --- |
+${fontFamilyTable}
+
+## Font Weights
+
+| Token | Weight | Web CSS |
+| --- | --- | --- |
+${fontWeightTable}
+
 ## Font Sizes
 
 Web values are emitted in \`rem\` using a 16 px root font size. iOS uses points with Dynamic Type scaling; Android uses \`sp\`.
@@ -550,6 +591,24 @@ Web values are emitted in \`rem\` using a 16 px root font size. iOS uses points 
 | Token | Base size | Web CSS | Swift | Kotlin |
 | --- | --- | --- | --- | --- |
 ${sizeTable}
+
+## Font Scale
+
+| Token | Value | Web CSS | Swift | Kotlin |
+| --- | --- | --- | --- | --- |
+| \`font.scale.rune-inline\` | ${runeInlineScale} | \`--wurda-font-scale-rune-inline\` | \`WurdaFontMetrics.runeInlineScale\` | \`WurdaFontMetricsSp.runeInlineScale\` |
+
+## Letter Spacing (Tracking)
+
+| Token | Value | Web CSS | Swift | Kotlin |
+| --- | --- | --- | --- | --- |
+${trackingTable}
+
+## Line Heights
+
+| Token | Value | Web CSS |
+| --- | --- | --- |
+${lineHeightTable}
 
 ## Spacing
 
