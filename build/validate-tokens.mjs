@@ -161,11 +161,17 @@ function readTtfCodepoints(filePath) {
   return cps;
 }
 
-function validateGlyphs(relFont, chars, label) {
+function parseCodepointList(list) {
+  return list.map((s) => parseInt(s.replace(/^U\+/i, ""), 16));
+}
+
+function checkCodepoints(relFont, codepoints, label) {
   const cps = readTtfCodepoints(path.join(rootDir, relFont));
-  const missing = [...chars].filter((c) => !cps.has(c.codePointAt(0)));
+  const missing = codepoints.filter((cp) => !cps.has(cp));
   if (missing.length > 0) {
-    throw new Error(`${label} (${relFont}) missing glyphs: ${missing.map((c) => `U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, "0")}`).join(", ")}`);
+    throw new Error(
+      `${label} (${relFont}) missing glyphs: ${missing.map((cp) => `U+${cp.toString(16).toUpperCase().padStart(4, "0")}`).join(", ")}`,
+    );
   }
 }
 
@@ -196,23 +202,73 @@ for (const [name, tok] of lightMap.entries()) {
   }
 }
 
-// Validate bundled font glyph coverage
-const lemmaRequired = "ąōūþð\u0302\u0328";
-for (const f of [
-  "fonts/source-serif-4/SourceSerif4-Regular.ttf",
-  "fonts/source-serif-4/SourceSerif4-Semibold.ttf",
-  "fonts/source-serif-4/SourceSerif4-It.ttf",
-]) {
-  validateGlyphs(f, lemmaRequired, "Source Serif 4 Latin Extended + combining marks");
+// Verify each font stack's PRIMARY bundled family covers the real dataset characters.
+const STACK_PRIMARY_FILES = {
+  "Inter": [
+    "fonts/inter/Inter-Regular.ttf",
+    "fonts/inter/Inter-Medium.ttf",
+    "fonts/inter/Inter-SemiBold.ttf",
+    "fonts/inter/Inter-Bold.ttf",
+  ],
+  "Source Serif 4": [
+    "fonts/source-serif-4/SourceSerif4-Regular.ttf",
+    "fonts/source-serif-4/SourceSerif4-Semibold.ttf",
+    "fonts/source-serif-4/SourceSerif4-It.ttf",
+  ],
+  "Noto Sans Runic": [
+    "fonts/noto-sans-runic/NotoSansRunic-Regular.ttf",
+  ],
+  "Noto Sans Gothic": [
+    "fonts/noto-sans-gothic/NotoSansGothic-Regular.ttf",
+  ],
+};
+
+const lemmaCharset = readJson("tokens/lemma-charset.json");
+const lemmaNfc = parseCodepointList(lemmaCharset.nfc);
+const lemmaNfd = parseCodepointList(lemmaCharset.nfd);
+if (lemmaCharset.displayNormalization !== "NFD") {
+  throw new Error("Expected tokens/lemma-charset.json displayNormalization to be NFD");
 }
-// Precomposed o-ogonek (U+01EB) is absent in Adobe Source Serif 4 4.005R; verify Inter provides it as fallback.
-validateGlyphs("fonts/inter/Inter-Regular.ttf", "ǫąōūþð\u0302\u0328", "Inter Latin Extended fallback");
 
-const elderFuthark = "ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ";
-const youngerFuthark = "ᚠᚢᚦᚬᚱᚴᚼᚾᛁᛅᛋᛏᛒᛘᛚᛦ";
-validateGlyphs("fonts/noto-sans-runic/NotoSansRunic-Regular.ttf", elderFuthark, "Elder Futhark (24 runes)");
-validateGlyphs("fonts/noto-sans-runic/NotoSansRunic-Regular.ttf", youngerFuthark, "Younger Futhark (16 runes)");
-validateGlyphs("fonts/noto-sans-gothic/NotoSansGothic-Regular.ttf", "𐍅𐌿𐌻𐍆𐍃", "Gothic sample");
+// Ensure every character in the lemma dataset (including U+01EB ǫ and U+01ED ǭ)
+// normalizes to codepoints covered strictly by the FIRST family in font.family.lemma.
+const lemmaFirst = lightMap.get("font.family.lemma").value[0];
+const lemmaFiles = STACK_PRIMARY_FILES[lemmaFirst];
+if (!lemmaFiles) throw new Error(`Unknown primary lemma font family: ${lemmaFirst}`);
+for (const sample of ["ǫ", "ǭ", "ǫ\u0302", "ą", "ō", "ū", "þ", "ð"]) {
+  const decomposed = [...sample.normalize("NFD")].map((c) => c.codePointAt(0));
+  for (const f of lemmaFiles) {
+    checkCodepoints(f, decomposed, `font.family.lemma[0] (${lemmaFirst}) NFD sample`);
+  }
+}
+for (const f of lemmaFiles) {
+  checkCodepoints(f, lemmaNfd, `font.family.lemma[0] (${lemmaFirst}) real lexicon NFD charset (${lemmaCharset.source})`);
+}
 
-console.log(`Validated ${lightMap.size} tokens (${REQUIRED_COLORS.length} semantic colors in light and night) and bundled font glyph coverage.`);
-console.log("Note: Adobe Source Serif 4 4.005R lacks precomposed U+01EB (o-ogonek); decomposed o+U+0328 and U+0302 are verified present, and Inter-Regular covers U+01EB.");
+// Verify font.family.ui[0] covers all precomposed NFC characters directly.
+const uiFirst = lightMap.get("font.family.ui").value[0];
+const uiFiles = STACK_PRIMARY_FILES[uiFirst];
+if (!uiFiles) throw new Error(`Unknown primary UI font family: ${uiFirst}`);
+for (const f of uiFiles) {
+  checkCodepoints(f, lemmaNfc, `font.family.ui[0] (${uiFirst}) real lexicon NFC charset`);
+}
+
+// Verify font.family.runic[0] covers all 24 Elder Futhark and 16 Younger Futhark runes.
+const runicFirst = lightMap.get("font.family.runic").value[0];
+const elderFuthark = [..."ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ"].map((c) => c.codePointAt(0));
+const youngerFuthark = [..."ᚠᚢᚦᚬᚱᚴᚼᚾᛁᛅᛋᛏᛒᛘᛚᛦ"].map((c) => c.codePointAt(0));
+for (const f of STACK_PRIMARY_FILES[runicFirst]) {
+  checkCodepoints(f, elderFuthark, `font.family.runic[0] (${runicFirst}) Elder Futhark (24)`);
+  checkCodepoints(f, youngerFuthark, `font.family.runic[0] (${runicFirst}) Younger Futhark (16)`);
+}
+
+// Verify font.family.gothic[0] covers Gothic sample.
+const gothicFirst = lightMap.get("font.family.gothic").value[0];
+const gothicSample = [..."𐍅𐌿𐌻𐍆𐍃"].map((c) => c.codePointAt(0));
+for (const f of STACK_PRIMARY_FILES[gothicFirst]) {
+  checkCodepoints(f, gothicSample, `font.family.gothic[0] (${gothicFirst}) Gothic sample`);
+}
+
+console.log(
+  `Validated ${lightMap.size} tokens (${REQUIRED_COLORS.length} semantic colors) and primary font stacks against ${lemmaCharset.nfc.length} NFC / ${lemmaCharset.nfd.length} NFD lexicon codepoints (${lemmaCharset.source}), 24 Elder + 16 Younger Futhark runes, and Gothic.`,
+);

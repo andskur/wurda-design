@@ -118,5 +118,14 @@ export const fontSizePx = {
   "rune-panel-compact": 34
 };
 
+/**
+ * Normalizes lemma and inflected form text to NFD so Source Serif 4 4.005R
+ * shapes precomposed U+01EB and U+01ED via its native GPOS mark-to-base anchors
+ * without falling back to a different font family.
+ */
+export function normalizeLemmaForDisplay(text) {
+  return text.normalize("NFD");
+}
+
 export const tokens = { colors, cssVars, space, radius, layout, fontSizePx };
 export default tokens;

@@ -326,6 +326,15 @@ export const layout = ${JSON.stringify(layoutObj, null, 2)};
 
 export const fontSizePx = ${JSON.stringify(fontSizeObj, null, 2)};
 
+/**
+ * Normalizes lemma and inflected form text to NFD so Source Serif 4 4.005R
+ * shapes precomposed U+01EB and U+01ED via its native GPOS mark-to-base anchors
+ * without falling back to a different font family.
+ */
+export function normalizeLemmaForDisplay(text) {
+  return text.normalize("NFD");
+}
+
 export const tokens = { colors, cssVars, space, radius, layout, fontSizePx };
 export default tokens;
 `;
@@ -347,6 +356,8 @@ export declare const space: Record<${spaceKeys.map((k) => `"${k}"`).join(" | ")}
 export declare const radius: Record<${radiusKeys.map((k) => `"${k}"`).join(" | ")}, number>;
 export declare const layout: Record<${layoutKeys.map((k) => `"${k}"`).join(" | ")}, number>;
 export declare const fontSizePx: Record<${fontSizeKeys.map((k) => `"${k}"`).join(" | ")}, number>;
+
+export declare function normalizeLemmaForDisplay(text: string): string;
 
 export declare const tokens: {
   readonly colors: typeof colors;

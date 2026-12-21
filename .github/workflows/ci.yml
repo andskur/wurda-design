@@ -67,7 +67,12 @@ jobs:
       - name: Rebuild generated outputs and verify no diff
         run: |
           npm run build
-          git diff --exit-code
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "::error::Generated outputs are stale or untracked files were produced." >&2
+            git status --short >&2
+            git diff >&2
+            exit 1
+          fi
 
   ci-gate:
     name: CI Gate

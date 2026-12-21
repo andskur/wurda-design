@@ -36,6 +36,8 @@ export declare const radius: Record<"control" | "card" | "rune-panel" | "pill" |
 export declare const layout: Record<"max-width" | "gutter" | "compact-breakpoint" | "min-touch-target", number>;
 export declare const fontSizePx: Record<"headword" | "headword-compact" | "title" | "heading" | "lemma-list" | "body" | "small" | "label" | "section-heading" | "rune-panel" | "rune-panel-compact", number>;
 
+export declare function normalizeLemmaForDisplay(text: string): string;
+
 export declare const tokens: {
   readonly colors: typeof colors;
   readonly cssVars: typeof cssVars;
