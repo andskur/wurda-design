@@ -119,7 +119,11 @@ final class ComponentSnapshotTests: XCTestCase {
 
     func testFormsTableSnapshots() {
         assertMatrix("forms-table") {
+            #if canImport(UIKit) && !os(watchOS)
+            FormsTableGrid(rows: WurdaSampleData.wulfazForms)
+            #else
             FormsTable(rows: WurdaSampleData.wulfazForms)
+            #endif
         }
     }
 
@@ -149,14 +153,22 @@ final class ComponentSnapshotTests: XCTestCase {
     func testSectionCardSnapshots() {
         assertMatrix("section-card") {
             SectionCard(title: "Forms") {
+                #if canImport(UIKit) && !os(watchOS)
+                FormsTableGrid(rows: Array(WurdaSampleData.wulfazForms.prefix(2)))
+                #else
                 FormsTable(rows: Array(WurdaSampleData.wulfazForms.prefix(2)))
+                #endif
             }
         }
     }
 
     func testSearchFieldSnapshots() {
         assertMatrix("search-field") {
+            #if canImport(UIKit) && !os(watchOS)
+            SearchFieldStaticPreview(text: WurdaSampleData.wulfazLemma)
+            #else
             SearchField(text: .constant(WurdaSampleData.wulfazLemma))
+            #endif
         }
     }
 
@@ -186,7 +198,7 @@ final class ComponentSnapshotTests: XCTestCase {
                         .foregroundStyle(WurdaColor.textPrimary)
                     Spacer()
                 }
-                SearchField(text: .constant(WurdaSampleData.wulfazLemma))
+                SearchFieldStaticPreview(text: WurdaSampleData.wulfazLemma)
                 HeadwordHeader(
                     lemma: WurdaSampleData.wulfazLemma,
                     status: .reconstructed,
@@ -215,7 +227,7 @@ final class ComponentSnapshotTests: XCTestCase {
                     )
                 }
                 SectionCard(title: "Forms") {
-                    FormsTable(rows: WurdaSampleData.wulfazForms)
+                    FormsTableGrid(rows: WurdaSampleData.wulfazForms)
                 }
                 SectionCard(title: "Descendants", isAside: true) {
                     DescendantsTree(nodes: WurdaSampleData.wulfazDescendants)
@@ -263,3 +275,34 @@ final class ComponentSnapshotTests: XCTestCase {
     }
     #endif
 }
+
+#if canImport(UIKit) && !os(watchOS)
+/// Pure SwiftUI mirror used solely by `ImageRenderer` because `UITextField` cannot be flattened offscreen.
+private struct SearchFieldStaticPreview: View {
+    let text: String
+
+    var body: some View {
+        HStack(spacing: WurdaSpace.s2) {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(WurdaColor.textMuted)
+            Text(text)
+                .font(WurdaTypography.body)
+                .foregroundStyle(WurdaColor.textPrimary)
+            Spacer()
+            Image(systemName: "xmark.circle.fill")
+                .foregroundStyle(WurdaColor.textMuted)
+                .frame(minWidth: WurdaLayout.minTouchTarget, minHeight: WurdaLayout.minTouchTarget)
+        }
+        .padding(.leading, WurdaSpace.s3)
+        .frame(minHeight: WurdaLayout.minTouchTarget + 4)
+        .background(
+            RoundedRectangle(cornerRadius: WurdaRadius.control, style: .continuous)
+                .fill(WurdaColor.bgCard)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: WurdaRadius.control, style: .continuous)
+                .stroke(WurdaColor.textPrimary, lineWidth: 1.5)
+        )
+    }
+}
+#endif
