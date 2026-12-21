@@ -10,7 +10,15 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import java.text.Normalizer
 import net.wurda.design.generated.WurdaFontMetricsSp
+
+/**
+ * Normalizes lemma and form text to NFD so Source Serif 4 4.005R shapes
+ * precomposed U+01EB and U+01ED via its bundled GPOS mark anchors without fallback.
+ */
+fun normalizeLemmaForDisplay(text: String): String =
+    Normalizer.normalize(text, Normalizer.Form.NFD)
 
 val WurdaUiFontFamily = FontFamily(
     Font(R.font.inter_regular, weight = FontWeight.Normal),

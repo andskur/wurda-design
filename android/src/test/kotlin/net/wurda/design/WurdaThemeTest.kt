@@ -83,5 +83,7 @@ class WurdaThemeTest {
         assertEquals(WurdaRunicFontFamily, WurdaDefaultTextStyles.runePanel.fontFamily)
         assertEquals(WurdaGothicFontFamily, WurdaDefaultTextStyles.gothic().fontFamily)
         assertEquals(WurdaLemmaFontFamily, WurdaDefaultTextStyles.headword.fontFamily)
+        assertEquals("o\u0328\u0304", normalizeLemmaForDisplay("\u01ED"))
+        assertEquals("o\u0328", normalizeLemmaForDisplay("\u01EB"))
     }
 }
