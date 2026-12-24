@@ -132,20 +132,10 @@ jobs:
           swift build
           # Run tests via xcodebuild so Colors.xcassets is compiled into Assets.car
           # (SwiftPM CLI copies .xcassets raw on macos-15 without invoking actool).
-          TEST_RUNNER_RECORD_SNAPSHOTS=1 xcodebuild test -scheme WurdaDesign-Package -destination 'platform=macOS' -derivedDataPath .build/derivedData \
-            -only-testing:WurdaDesignUITests/ComponentSnapshotTests/testDescendantsTreeSnapshots \
-            -only-testing:WurdaDesignUITests/ComponentSnapshotTests/testDescendantsTreeFullAndLimitedSnapshots || true
           xcodebuild test -scheme WurdaDesign-Package -destination 'platform=macOS' -derivedDataPath .build/derivedData
           xcodebuild build -scheme WurdaDesign -destination 'generic/platform=iOS' -derivedDataPath .build/derivedData
           xcodebuild build -scheme WurdaDesignUI -destination 'generic/platform=iOS' -derivedDataPath .build/derivedData
           xcodebuild build -scheme WurdaDesign -destination 'generic/platform=watchOS' -derivedDataPath .build/derivedData
-
-      - name: Upload recorded DescendantsTree snapshots
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4
-        with:
-          name: descendants-tree-snapshots
-          path: Tests/WurdaDesignUITests/__Snapshots__/ComponentSnapshotTests/testDescendantsTree*.png
 
   android:
     name: Android Theme Build and Tests
