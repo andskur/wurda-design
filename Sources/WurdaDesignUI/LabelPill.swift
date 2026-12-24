@@ -2,26 +2,46 @@ import SwiftUI
 import WurdaDesign
 
 public struct LabelPill: View {
-    public let status: WurdaAttestationStatus
+    public let text: String
+    public let tone: WurdaLabelTone
 
     public init(_ status: WurdaAttestationStatus) {
-        self.status = status
+        self.text = status.displayName
+        self.tone = status == .attested ? .attested : .reconstructed
+    }
+
+    public init(nameStatus: WurdaNameStatus) {
+        self.text = nameStatus.displayName
+        self.tone = nameStatus.labelTone
+    }
+
+    public init(text: String, tone: WurdaLabelTone) {
+        self.text = text
+        self.tone = tone
     }
 
     private var background: Color {
-        status == .attested ? WurdaColor.labelAttestedBg : WurdaColor.labelReconstructedBg
+        switch tone {
+        case .attested: return WurdaColor.labelAttestedBg
+        case .reconstructed: return WurdaColor.labelReconstructedBg
+        case .neutral: return WurdaColor.bgHover
+        }
     }
 
     private var foreground: Color {
-        status == .attested ? WurdaColor.labelAttestedFg : WurdaColor.labelReconstructedFg
+        switch tone {
+        case .attested: return WurdaColor.labelAttestedFg
+        case .reconstructed: return WurdaColor.labelReconstructedFg
+        case .neutral: return WurdaColor.textSecondary
+        }
     }
 
     public var voiceOverLabel: String {
-        "Status: \(status.displayName)"
+        "Status: \(text)"
     }
 
     public var body: some View {
-        Text(status.displayName)
+        Text(text)
             .font(WurdaTypography.label)
             .foregroundStyle(foreground)
             .padding(.horizontal, WurdaSpace.s2 + 2)

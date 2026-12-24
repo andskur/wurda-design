@@ -5,7 +5,8 @@ public struct RunePanel: View {
     public let runes: String
     public let transliteration: String
     public let scriptName: String
-    public let status: WurdaAttestationStatus?
+    public let badgeText: String?
+    public let badgeTone: WurdaLabelTone
     public let actionTitle: String?
     public let action: (() -> Void)?
 
@@ -20,7 +21,26 @@ public struct RunePanel: View {
         self.runes = runes
         self.transliteration = transliteration
         self.scriptName = scriptName
-        self.status = status
+        self.badgeText = status?.displayName
+        self.badgeTone = status == .attested ? .attested : .reconstructed
+        self.actionTitle = actionTitle
+        self.action = action
+    }
+
+    public init(
+        runes: String,
+        transliteration: String,
+        scriptName: String,
+        badgeText: String?,
+        badgeTone: WurdaLabelTone = .reconstructed,
+        actionTitle: String? = nil,
+        action: (() -> Void)? = nil
+    ) {
+        self.runes = runes
+        self.transliteration = transliteration
+        self.scriptName = scriptName
+        self.badgeText = badgeText
+        self.badgeTone = badgeTone
         self.actionTitle = actionTitle
         self.action = action
     }
@@ -34,8 +54,8 @@ public struct RunePanel: View {
     }
 
     public var voiceOverLabel: String {
-        if let status {
-            return "\(scriptName) rune panel, \(transliteration), \(status.displayName)"
+        if let badgeText {
+            return "\(scriptName) rune panel, \(transliteration), \(badgeText)"
         }
         return "\(scriptName) rune panel, \(transliteration)"
     }
@@ -55,8 +75,8 @@ public struct RunePanel: View {
                 .accessibilityLabel(Text(transliterationVoiceOverLabel))
 
             HStack(spacing: WurdaSpace.s2) {
-                if let status {
-                    LabelPill(status)
+                if let badgeText {
+                    LabelPill(text: badgeText, tone: badgeTone)
                 }
                 Text(scriptName)
                     .font(WurdaTypography.small)

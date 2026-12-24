@@ -43,9 +43,11 @@ struct AccessibilityTests {
         #expect(WurdaSampleData.wulfazLemma == "wulfaz")
         #expect(WurdaSampleData.wulfazRunes == "ᚹᚢᛚᚠᚨᛉ")
         #expect(WurdaSampleData.wulfazForms.count == 5)
-        #expect(WurdaSampleData.wulfazDescendants.count == 5)
+        #expect(WurdaSampleData.wulfazDescendants.count == 3)
         #expect(WurdaSampleData.wulfazDescendants.last?.languageCode == "got")
-        #expect(WurdaSampleData.wulfazDescendants.last?.term == "𐍅𐌿𐌻𐍆𐍃")
+        #expect(WurdaSampleData.wulfazDescendants.last?.terms.first?.term == "𐍅𐌿𐌻𐍆𐍃")
+        #expect(WurdaSampleData.wulfazDescendants.last?.terms.first?.roman == "wulfs")
+        #expect(WurdaSampleData.hurnaDescendants.count == 3)
         #expect(WurdaSampleData.hornaLemma == "horna")
         #expect(WurdaSampleData.hornaRunes == "ᚺᛟᚱᚾᚨ")
         #expect(WurdaSampleData.elderFutharkSampleKeys.count == 24)
@@ -112,7 +114,36 @@ struct AccessibilityTests {
 
         #expect(DescendantsTree.treeVoiceOverLabel == "Descendants tree")
         let gothicNode = WurdaSampleData.wulfazDescendants.last!
-        #expect(DescendantsTree.voiceOverLabel(for: gothicNode) == "got, 𐍅𐌿𐌻𐍆𐍃")
+        #expect(
+            DescendantsTree.voiceOverLabel(for: gothicNode, level: 1, isExpanded: true, isCollapsible: false)
+                == "Gothic, 𐍅𐌿𐌻𐍆𐍃, spelled wulfs, level 1"
+        )
+        let pwgNode = WurdaSampleData.hurnaDescendants.first!
+        #expect(
+            DescendantsTree.voiceOverLabel(for: pwgNode, level: 1, isExpanded: true, isCollapsible: true)
+                == "Proto-West Germanic, *horn, level 1, open"
+        )
+        #expect(
+            DescendantsTree.voiceOverLabel(for: pwgNode, level: 1, isExpanded: false, isCollapsible: true)
+                == "Proto-West Germanic, *horn, level 1, closed"
+        )
+        #expect(DescendantsTree.containsRTL("האָרן"))
+        #expect(DescendantsTree.isolateRTL("האָרן") == "\u{2068}האָרן\u{2069}")
+        #expect(DescendantsTree.isolateRTL("horn") == "horn")
+        #expect(DescendantsTree.containsRunic("ᚺᛟᚱᚾᚨ"))
+        #expect(DescendantsTree.containsGothic("𐌷𐌰𐌿𐍂𐌽"))
+
+        #expect(WurdaNameStatus.allCases.map(\.displayName) == ["attested", "known", "new", "guessed"])
+        #expect(LabelPill(nameStatus: .new).voiceOverLabel == "Status: new")
+        let namePanel = RunePanel(
+            runes: "ᚹᚢᛚᚠᚨᚺᚨᚱᛃᚨᛉ",
+            transliteration: "Wulfaharjaz",
+            scriptName: "masculine, ja-stem",
+            badgeText: WurdaNameStatus.new.displayName,
+            badgeTone: WurdaNameStatus.new.labelTone
+        )
+        #expect(namePanel.voiceOverLabel.contains("Wulfaharjaz"))
+        #expect(namePanel.voiceOverLabel.contains("new"))
 
         let runeKey = RuneKey(rune: "ᚠ", letter: "f") {}
         #expect(runeKey.voiceOverLabel == "Elder Futhark rune f")

@@ -17,7 +17,7 @@ High-contrast ink display panel for runic spellings in both light and night them
 ## Platform Mapping
 
 - **Web:** `.rune-panel`, `.entry-rune-panel`, `.inscription-rune-panel`
-- **iOS:** `RunePanel(runes:transliteration:scriptName:status:actionTitle:action:)`
+- **iOS:** `RunePanel(runes:transliteration:scriptName:status:actionTitle:action:)` or `RunePanel(runes:transliteration:scriptName:badgeText:badgeTone:actionTitle:action:)`
 
 ## Screenshots
 
