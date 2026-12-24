@@ -26,14 +26,93 @@ public struct WurdaFormRow: Identifiable, Sendable, Hashable {
 public struct WurdaDescendantNode: Identifiable, Sendable, Hashable {
     public let id: String
     public let languageCode: String
-    public let term: String
-    public let level: Int
+    public let languageName: String?
+    public let terms: [WurdaDescendantTerm]
+    public let uncertain: Bool
+    public let children: [WurdaDescendantNode]
 
-    public init(languageCode: String, term: String, level: Int) {
-        self.id = "\(languageCode):\(term):\(level)"
+    public var displayLanguage: String {
+        if let languageName, !languageName.isEmpty {
+            return languageName
+        }
+        return languageCode
+    }
+
+    public init(
+        id: String? = nil,
+        languageCode: String,
+        languageName: String? = nil,
+        terms: [WurdaDescendantTerm],
+        uncertain: Bool = false,
+        children: [WurdaDescendantNode] = []
+    ) {
         self.languageCode = languageCode
+        self.languageName = languageName
+        self.terms = terms
+        self.uncertain = uncertain
+        self.children = children
+        if let id {
+            self.id = id
+        } else {
+            let termKey = terms.map { "\($0.term):\($0.roman ?? "")" }.joined(separator: ",")
+            let childKey = children.map(\.id).joined(separator: "|")
+            self.id = "\(languageCode):\(termKey):\(uncertain ? "u" : "c"):\(childKey)"
+        }
+    }
+
+    /// Convenience initializer for a single-term descendant node.
+    public init(
+        languageCode: String,
+        languageName: String? = nil,
+        term: String,
+        roman: String? = nil,
+        uncertain: Bool = false,
+        children: [WurdaDescendantNode] = []
+    ) {
+        self.init(
+            languageCode: languageCode,
+            languageName: languageName,
+            terms: [WurdaDescendantTerm(term: term, roman: roman)],
+            uncertain: uncertain,
+            children: children
+        )
+    }
+}
+
+public struct WurdaDescendantTerm: Identifiable, Sendable, Hashable {
+    public let id: String
+    public let term: String
+    public let roman: String?
+
+    public init(id: String? = nil, term: String, roman: String? = nil) {
         self.term = term
-        self.level = level
+        self.roman = roman
+        self.id = id ?? "\(term):\(roman ?? "")"
+    }
+}
+
+public enum WurdaLabelTone: Sendable, Hashable {
+    case attested
+    case reconstructed
+    case neutral
+}
+
+public enum WurdaNameStatus: String, Sendable, CaseIterable, Hashable {
+    case attested
+    case known
+    case new
+    case guessed
+
+    public var displayName: String {
+        rawValue
+    }
+
+    public var labelTone: WurdaLabelTone {
+        switch self {
+        case .attested: return .attested
+        case .known, .new: return .reconstructed
+        case .guessed: return .neutral
+        }
     }
 }
 
@@ -67,11 +146,62 @@ public enum WurdaSampleData {
     ]
 
     public static let wulfazDescendants: [WurdaDescendantNode] = [
-        WurdaDescendantNode(languageCode: "gmw-pro", term: "*wulf", level: 0),
-        WurdaDescendantNode(languageCode: "ang", term: "wulf", level: 1),
-        WurdaDescendantNode(languageCode: "goh", term: "wolf", level: 1),
-        WurdaDescendantNode(languageCode: "non", term: "ulfr", level: 0),
-        WurdaDescendantNode(languageCode: "got", term: "𐍅𐌿𐌻𐍆𐍃", level: 0),
+        WurdaDescendantNode(
+            languageCode: "gmw-pro",
+            languageName: "Proto-West Germanic",
+            term: "*wulf",
+            children: [
+                WurdaDescendantNode(languageCode: "ang", languageName: "Old English", term: "wulf"),
+                WurdaDescendantNode(languageCode: "goh", languageName: "Old High German", term: "wolf"),
+            ]
+        ),
+        WurdaDescendantNode(languageCode: "non", languageName: "Old Norse", term: "ulfr"),
+        WurdaDescendantNode(languageCode: "got", languageName: "Gothic", term: "𐍅𐌿𐌻𐍆𐍃", roman: "wulfs"),
+    ]
+
+    /// Real sample descendant branches from `*hurną` (Runic, Gothic, and RTL Yiddish with Wiktionary Latin spellings).
+    public static let hurnaDescendants: [WurdaDescendantNode] = [
+        WurdaDescendantNode(
+            languageCode: "gmw-pro",
+            languageName: "Proto-West Germanic",
+            term: "*horn",
+            children: [
+                WurdaDescendantNode(
+                    languageCode: "ang",
+                    languageName: "Old English",
+                    term: "horn",
+                    children: [
+                        WurdaDescendantNode(languageCode: "en", languageName: "English", term: "horn"),
+                    ]
+                ),
+                WurdaDescendantNode(
+                    languageCode: "goh",
+                    languageName: "Old High German",
+                    term: "horn",
+                    children: [
+                        WurdaDescendantNode(
+                            languageCode: "gmh",
+                            languageName: "Middle High German",
+                            term: "horn",
+                            children: [
+                                WurdaDescendantNode(languageCode: "de", languageName: "German", term: "Horn"),
+                                WurdaDescendantNode(languageCode: "yi", languageName: "Yiddish", term: "האָרן", roman: "horn"),
+                            ]
+                        ),
+                    ]
+                ),
+            ]
+        ),
+        WurdaDescendantNode(
+            languageCode: "gmq-pro",
+            languageName: "Proto-Norse",
+            term: "ᚺᛟᚱᚾᚨ",
+            roman: "horna",
+            children: [
+                WurdaDescendantNode(languageCode: "non", languageName: "Old Norse", term: "horn"),
+            ]
+        ),
+        WurdaDescendantNode(languageCode: "got", languageName: "Gothic", term: "𐌷𐌰𐌿𐍂𐌽", roman: "haurn"),
     ]
 
     public static let hornaLemma = "horna"

@@ -4,9 +4,9 @@ Displays whether a word or runic spelling is **attested** or **reconstructed**.
 
 ## Rules
 
-- Always shows the word (`attested` or `reconstructed`), never colour alone.
-- Uses green tokens for attested and ochre tokens for reconstructed in both themes.
-- VoiceOver announces `Status: attested` or `Status: reconstructed`.
+- Always shows the word (`attested`, `reconstructed`, `known`, `new`, or `guessed`), never colour alone.
+- Uses green tokens for attested, ochre tokens for reconstructed/known/new, and neutral hover tokens for guessed in both themes.
+- VoiceOver announces `Status: <text>`.
 
 ## Tokens
 
@@ -17,7 +17,7 @@ Displays whether a word or runic spelling is **attested** or **reconstructed**.
 ## Platform Mapping
 
 - **Web:** `LabelPill` (`.pill`, `.pill-attested`, `.pill-reconstructed`)
-- **iOS:** `LabelPill(.attested)` / `LabelPill(.reconstructed)` in `WurdaDesignUI`
+- **iOS:** `LabelPill(.attested)` / `LabelPill(.reconstructed)` / `LabelPill(nameStatus:)` in `WurdaDesignUI`
 
 ## Screenshots
 

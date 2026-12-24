@@ -144,6 +144,15 @@ final class ComponentSnapshotTests: XCTestCase {
         }
     }
 
+    func testDescendantsTreeFullAndLimitedSnapshots() {
+        assertMatrix("descendants-tree-hurna-full") {
+            DescendantsTree(nodes: WurdaSampleData.hurnaDescendants)
+        }
+        assertMatrix("descendants-tree-hurna-2level") {
+            DescendantsTree(nodes: WurdaSampleData.hurnaDescendants, maxDepth: 2, collapsible: false)
+        }
+    }
+
     func testRuneKeyboardSnapshots() {
         assertMatrix("rune-keyboard") {
             RuneKeyboardGrid(keys: Array(WurdaSampleData.elderFutharkSampleKeys.prefix(12)), columns: 6) { _ in }
