@@ -195,7 +195,7 @@ public struct DescendantsTree: View {
     private func nodeContent(for node: WurdaDescendantNode) -> some View {
         Text(attributedLine(for: node))
             .fixedSize(horizontal: false, vertical: true)
-            .textSelection(.enabled)
+            .wurdaSelectableText()
             .environment(\.layoutDirection, .leftToRight)
     }
 

@@ -4,7 +4,7 @@ Case-by-number inflection grid with selectable lemma forms and horizontal scroll
 
 ## Rules
 
-- Forms always use **Source Serif 4** regular and remain selectable text.
+- Forms always use **Source Serif 4** regular and remain selectable text on iOS and macOS (text selection is omitted on watchOS).
 - Column headers use uppercase tracked muted section-heading styling.
 - Scrolls horizontally inside its container instead of overflowing the page on phones.
 - VoiceOver combines each row into one spoken line (`Case, Singular forms, Plural forms`).

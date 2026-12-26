@@ -31,7 +31,7 @@ Add `https://github.com/andskur/wurda-design.git` pinned to a commit revision in
 - Import `WurdaDesignUI` for the SwiftUI components and `WurdaNavigationAppearance`.
 - Call `WurdaFonts.registerAll()` and `WurdaNavigationAppearance.apply()` at app startup. Typography helpers also register fonts lazily on first use.
 
-Supported minimums: iOS 17, macOS 14, watchOS 10.
+Supported minimums: iOS 17, macOS 14, watchOS 10. `WurdaDesignUI` builds on watchOS 10 and later; text selection is enabled on iOS and macOS only.
 
 ## Android (Gradle Composite Build)
 

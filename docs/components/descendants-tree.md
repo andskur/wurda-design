@@ -11,7 +11,7 @@ Collapsible tree of descendant language reflexes from a headword, with branch li
 - Branch lines (`color.border`) connect children under each expanded parent.
 - When `collapsible` is `true`, parent nodes render an accent disclosure chevron with a minimum 44 pt tap target.
 - `maxDepth` limits rendered nesting depth for compact previews (for example `maxDepth: 2, collapsible: false` on a word page).
-- Terms remain selectable for copying.
+- Terms remain selectable for copying on iOS and macOS (text selection is omitted on watchOS).
 - VoiceOver reads the full language name, each term with its Latin spelling when present, the nesting level (`level N`), and whether a collapsible branch is `open` or `closed`.
 
 ## Tokens

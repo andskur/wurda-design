@@ -37,11 +37,11 @@ public struct FormsTableGrid: View {
                     Text(WurdaTypography.lemmaDisplayString(row.singular))
                         .font(WurdaTypography.lemmaForm)
                         .foregroundStyle(WurdaColor.textPrimary)
-                        .textSelection(.enabled)
+                        .wurdaSelectableText()
                     Text(WurdaTypography.lemmaDisplayString(row.plural))
                         .font(WurdaTypography.lemmaForm)
                         .foregroundStyle(WurdaColor.textPrimary)
-                        .textSelection(.enabled)
+                        .wurdaSelectableText()
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel(Text(voiceOverLabel(for: row)))
