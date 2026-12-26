@@ -136,6 +136,7 @@ jobs:
           xcodebuild build -scheme WurdaDesign -destination 'generic/platform=iOS' -derivedDataPath .build/derivedData
           xcodebuild build -scheme WurdaDesignUI -destination 'generic/platform=iOS' -derivedDataPath .build/derivedData
           xcodebuild build -scheme WurdaDesign -destination 'generic/platform=watchOS' -derivedDataPath .build/derivedData
+          xcodebuild build -scheme WurdaDesignUI -destination 'generic/platform=watchOS' -derivedDataPath .build/derivedData
 
   android:
     name: Android Theme Build and Tests

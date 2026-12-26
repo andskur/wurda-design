@@ -65,13 +65,13 @@ public struct RunePanel: View {
             Text(runes)
                 .wurdaRunePanelFont(compact: true)
                 .foregroundStyle(WurdaColor.runePanelFg)
-                .textSelection(.enabled)
+                .wurdaSelectableText()
                 .accessibilityLabel(Text(runesVoiceOverLabel))
 
             Text(transliteration)
                 .font(WurdaTypography.lemmaForm)
                 .foregroundStyle(WurdaColor.runePanelMeta)
-                .textSelection(.enabled)
+                .wurdaSelectableText()
                 .accessibilityLabel(Text(transliterationVoiceOverLabel))
 
             HStack(spacing: WurdaSpace.s2) {

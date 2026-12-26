@@ -26,7 +26,7 @@ public struct HeadwordHeader: View {
             Text(WurdaTypography.lemmaDisplayString(displayLemma))
                 .font(WurdaTypography.headwordCompact)
                 .foregroundStyle(WurdaColor.textPrimary)
-                .textSelection(.enabled)
+                .wurdaSelectableText()
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityLabel(Text(voiceOverLabel))
 

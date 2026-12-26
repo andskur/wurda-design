@@ -6,7 +6,7 @@ Displays the entry lemma, its status pill, and its grammatical class line.
 
 - Automatically shows a leading asterisk (`*`) when status is `reconstructed`.
 - Always pairs the headword with a `LabelPill`.
-- Uses **Source Serif 4** semibold (52 desktop / 36 phone), selectable, marked as a heading for accessibility.
+- Uses **Source Serif 4** semibold (52 desktop / 36 phone), selectable on iOS and macOS (text selection is omitted on watchOS), marked as a heading for accessibility.
 
 ## Tokens
 

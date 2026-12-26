@@ -7,7 +7,7 @@ High-contrast ink display panel for runic spellings in both light and night them
 - Never displays runes without their transliteration and script name nearby.
 - Always sets **Noto Sans Runic** explicitly with `0.06em` tracking.
 - Optional status pill and action link (`color.rune-panel.link`, minimum 44 pt touch target).
-- Runes and transliteration remain selectable for copying.
+- Runes and transliteration remain selectable for copying on iOS and macOS (text selection is omitted on watchOS).
 
 ## Tokens
 
