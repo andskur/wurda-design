@@ -5,12 +5,20 @@ public struct RuneKey: View {
     public let rune: String
     public let letter: String
     public let scriptName: String
+    public let runicFontName: String?
     public let action: () -> Void
 
-    public init(rune: String, letter: String, scriptName: String = "Elder Futhark", action: @escaping () -> Void) {
+    public init(
+        rune: String,
+        letter: String,
+        scriptName: String = "Elder Futhark",
+        runicFontName: String? = nil,
+        action: @escaping () -> Void
+    ) {
         self.rune = rune
         self.letter = letter
         self.scriptName = scriptName
+        self.runicFontName = runicFontName
         self.action = action
     }
 
@@ -22,7 +30,7 @@ public struct RuneKey: View {
         Button(action: action) {
             VStack(spacing: 2) {
                 Text(rune)
-                    .wurdaRunicFont(baseSize: WurdaFontMetrics.headingSize, relativeTo: .title3)
+                    .wurdaRunicFont(baseSize: WurdaFontMetrics.headingSize, relativeTo: .title3, fontName: runicFontName)
                     .foregroundStyle(WurdaColor.textPrimary)
                 Text(letter)
                     .font(WurdaTypography.label)
@@ -48,17 +56,20 @@ public struct RuneKeyboardGrid: View {
     public let scriptName: String
     public let keys: [WurdaRuneKeyItem]
     public let columns: Int
+    public let runicFontName: String?
     public let onKeyTap: (WurdaRuneKeyItem) -> Void
 
     public init(
         scriptName: String = "Elder Futhark",
         keys: [WurdaRuneKeyItem],
         columns: Int = 6,
+        runicFontName: String? = nil,
         onKeyTap: @escaping (WurdaRuneKeyItem) -> Void
     ) {
         self.scriptName = scriptName
         self.keys = keys
         self.columns = columns
+        self.runicFontName = runicFontName
         self.onKeyTap = onKeyTap
     }
 
@@ -75,7 +86,7 @@ public struct RuneKeyboardGrid: View {
                 spacing: WurdaSpace.s1
             ) {
                 ForEach(keys) { item in
-                    RuneKey(rune: item.rune, letter: item.letter, scriptName: scriptName) {
+                    RuneKey(rune: item.rune, letter: item.letter, scriptName: scriptName, runicFontName: runicFontName) {
                         onKeyTap(item)
                     }
                 }

@@ -7,6 +7,7 @@ public struct DescendantsTree: View {
     public let collapsible: Bool
     public let initiallyExpanded: Bool
 
+    @Environment(\.wurdaAccent) private var accent
     @State private var collapsedIDs: Set<String>
 
     public init(
@@ -164,7 +165,7 @@ public struct DescendantsTree: View {
                 HStack(alignment: .firstTextBaseline, spacing: WurdaSpace.s2) {
                     Image(systemName: isExpanded ? "chevron.down" : "chevron.right")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(WurdaColor.accent)
+                        .foregroundStyle(accent.accent)
                         .frame(width: 14, alignment: .center)
                     nodeContent(for: node)
                     Spacer(minLength: 0)

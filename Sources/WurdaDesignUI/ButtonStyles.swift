@@ -5,14 +5,23 @@ public struct WurdaPrimaryButtonStyle: ButtonStyle {
     public init() {}
 
     public func makeBody(configuration: Configuration) -> some View {
+        WurdaPrimaryButtonBody(configuration: configuration)
+    }
+}
+
+private struct WurdaPrimaryButtonBody: View {
+    @Environment(\.wurdaAccent) private var accent
+    let configuration: ButtonStyle.Configuration
+
+    var body: some View {
         configuration.label
             .font(WurdaTypography.bodySemibold)
-            .foregroundStyle(WurdaColor.onAccent)
+            .foregroundStyle(accent.onAccent)
             .padding(.horizontal, WurdaSpace.s5)
             .frame(minHeight: WurdaLayout.minTouchTarget)
             .background(
                 RoundedRectangle(cornerRadius: WurdaRadius.control, style: .continuous)
-                    .fill(configuration.isPressed ? WurdaColor.accentHover : WurdaColor.accent)
+                    .fill(configuration.isPressed ? accent.accentHover : accent.accent)
             )
     }
 }
@@ -41,9 +50,18 @@ public struct WurdaPlainButtonStyle: ButtonStyle {
     public init() {}
 
     public func makeBody(configuration: Configuration) -> some View {
+        WurdaPlainButtonBody(configuration: configuration)
+    }
+}
+
+private struct WurdaPlainButtonBody: View {
+    @Environment(\.wurdaAccent) private var accent
+    let configuration: ButtonStyle.Configuration
+
+    var body: some View {
         configuration.label
             .font(WurdaTypography.bodyMedium)
-            .foregroundStyle(configuration.isPressed ? WurdaColor.accentHover : WurdaColor.accent)
+            .foregroundStyle(configuration.isPressed ? accent.accentHover : accent.accent)
             .frame(minHeight: WurdaLayout.minTouchTarget)
     }
 }

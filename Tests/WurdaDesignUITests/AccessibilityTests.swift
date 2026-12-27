@@ -154,8 +154,26 @@ struct AccessibilityTests {
         #expect(search.voiceOverLabel == "Search lemma or meaning")
         #expect(SearchField.clearButtonVoiceOverLabel == "Clear search")
 
-        // Verify navigation/tab appearance helper runs cleanly
+        // Verify navigation/tab appearance helper runs cleanly with default and blue accents
         WurdaNavigationAppearance.apply()
+        WurdaNavigationAppearance.apply(accent: .blue)
+
+        // Verify optional custom runic font names are preserved
+        let customPanel = RunePanel(
+            runes: "ᚹᚢᛚᚠ",
+            transliteration: "uulf",
+            scriptName: "Staveless runes",
+            status: .reconstructed,
+            runicFontName: "BabelStoneRunicStaveless"
+        )
+        #expect(customPanel.runicFontName == "BabelStoneRunicStaveless")
+        let customKey = RuneKey(
+            rune: "ᚠ",
+            letter: "f",
+            scriptName: "Staveless runes",
+            runicFontName: "BabelStoneRunicStaveless"
+        ) {}
+        #expect(customKey.runicFontName == "BabelStoneRunicStaveless")
     }
 
     @Test("All component views render non-zero hosted layouts")

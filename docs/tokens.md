@@ -29,3 +29,14 @@ See the generated token table in [`tokens-reference.md`](tokens-reference.md), w
 - `color.rune-panel.hover` (`#33312C` light, `#2A2925` night) captures the dark hover surface for controls inside rune panels (`11.82:1` light and `13.25:1` night against `color.rune-panel.fg`, `7.81:1` and `8.76:1` against `color.rune-panel.meta`, `7.50:1` and `8.41:1` against `color.rune-panel.link`).
 - `color.nav.active.bg` aliases `color.text.primary` and `color.nav.active.fg` aliases `color.bg.page` in both themes.
 - `color.focus` aliases `color.accent` in both themes.
+
+## Configurable Accent (SwiftUI)
+
+Apps can override the accent palette through the SwiftUI environment using `.wurdaAccent(_:)`:
+
+- `WurdaAccent.red` (default): uses the asset-catalog red tokens (`#9A3324` light, `#E08A72` dark) with unchanged appearance.
+- `WurdaAccent.blue`: uses blue shades verified against WCAG 2.1 AA in both themes:
+  - Light: accent `#1F5673`, hover `#153D52`, on-accent `#FFFFFF`, rune panel link `#A9CFE3`, focus `#1F5673`.
+  - Dark: accent `#8DBBD6`, hover `#A9CFE3`, on-accent `#161513`, rune panel link `#A9CFE3`, focus `#8DBBD6`.
+
+On watchOS, `WurdaAccent` exposes dark-mode sRGB colors directly (`darkAccent`, `darkAccentHover`, `darkOnAccent`, `darkRunePanelLink`, `darkFocus`).

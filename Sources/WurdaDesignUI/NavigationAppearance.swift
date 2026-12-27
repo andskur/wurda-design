@@ -28,11 +28,11 @@ public enum WurdaTab: String, CaseIterable, Identifiable, Sendable {
 public enum WurdaNavigationAppearance {
     /// Applies Wurda surface, border, and accent tokens to native navigation and tab bars.
     @MainActor
-    public static func apply() {
+    public static func apply(accent: WurdaAccent = .red) {
         #if canImport(UIKit) && !os(watchOS)
         let surface = UIColor(named: WurdaColorTokens.bgSurface.assetName, in: WurdaColor.bundle, compatibleWith: nil)
         let border = UIColor(named: WurdaColorTokens.border.assetName, in: WurdaColor.bundle, compatibleWith: nil)
-        let accent = UIColor(named: WurdaColorTokens.accent.assetName, in: WurdaColor.bundle, compatibleWith: nil)
+        let accentColor = accent.accentUIColor
         let muted = UIColor(named: WurdaColorTokens.textMuted.assetName, in: WurdaColor.bundle, compatibleWith: nil)
         let primary = UIColor(named: WurdaColorTokens.textPrimary.assetName, in: WurdaColor.bundle, compatibleWith: nil)
 
@@ -46,14 +46,14 @@ public enum WurdaNavigationAppearance {
         }
         UINavigationBar.appearance().standardAppearance = nav
         UINavigationBar.appearance().scrollEdgeAppearance = nav
-        UINavigationBar.appearance().tintColor = accent
+        UINavigationBar.appearance().tintColor = accentColor
 
         let tab = UITabBarAppearance()
         tab.configureWithOpaqueBackground()
         tab.backgroundColor = surface
         tab.shadowColor = border
-        tab.stackedLayoutAppearance.selected.iconColor = accent
-        tab.stackedLayoutAppearance.selected.titleTextAttributes = [.foregroundColor: accent as Any]
+        tab.stackedLayoutAppearance.selected.iconColor = accentColor
+        tab.stackedLayoutAppearance.selected.titleTextAttributes = [.foregroundColor: accentColor]
         tab.stackedLayoutAppearance.normal.iconColor = muted
         tab.stackedLayoutAppearance.normal.titleTextAttributes = [.foregroundColor: muted as Any]
         UITabBar.appearance().standardAppearance = tab
