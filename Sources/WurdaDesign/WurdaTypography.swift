@@ -74,12 +74,24 @@ public enum WurdaTypography {
         custom(WurdaFonts.notoSansRunic, size: WurdaFontMetrics.runePanelSize, relativeTo: .largeTitle)
     }
 
+    public static func runePanel(fontName: String) -> Font {
+        .custom(fontName, size: WurdaFontMetrics.runePanelSize, relativeTo: .largeTitle)
+    }
+
     public static var runePanelCompact: Font {
         custom(WurdaFonts.notoSansRunic, size: WurdaFontMetrics.runePanelCompactSize, relativeTo: .title)
     }
 
+    public static func runePanelCompact(fontName: String) -> Font {
+        .custom(fontName, size: WurdaFontMetrics.runePanelCompactSize, relativeTo: .title)
+    }
+
     public static func runeInline(baseSize: CGFloat = WurdaFontMetrics.bodySize, relativeTo textStyle: Font.TextStyle = .body) -> Font {
         custom(WurdaFonts.notoSansRunic, size: baseSize * WurdaFontMetrics.runeInlineScale, relativeTo: textStyle)
+    }
+
+    public static func runeInline(fontName: String, baseSize: CGFloat = WurdaFontMetrics.bodySize, relativeTo textStyle: Font.TextStyle = .body) -> Font {
+        .custom(fontName, size: baseSize * WurdaFontMetrics.runeInlineScale, relativeTo: textStyle)
     }
 
     public static func gothic(size: CGFloat = WurdaFontMetrics.bodySize, relativeTo textStyle: Font.TextStyle = .body) -> Font {
@@ -97,17 +109,26 @@ public extension View {
             .foregroundStyle(WurdaColor.textMuted)
     }
 
-    /// Sets the bundled Noto Sans Runic font explicitly with rune-panel tracking.
-    func wurdaRunePanelFont(compact: Bool = true) -> some View {
+    /// Sets the bundled Noto Sans Runic font (or a custom runic PostScript font name) explicitly with rune-panel tracking.
+    func wurdaRunePanelFont(compact: Bool = true, fontName: String? = nil) -> some View {
         let size = compact ? WurdaFontMetrics.runePanelCompactSize : WurdaFontMetrics.runePanelSize
+        let font: Font
+        if let fontName {
+            font = compact ? WurdaTypography.runePanelCompact(fontName: fontName) : WurdaTypography.runePanel(fontName: fontName)
+        } else {
+            font = compact ? WurdaTypography.runePanelCompact : WurdaTypography.runePanel
+        }
         return self
-            .font(compact ? WurdaTypography.runePanelCompact : WurdaTypography.runePanel)
+            .font(font)
             .tracking(size * WurdaFontMetrics.runePanelTrackingEm)
     }
 
-    /// Sets the bundled Noto Sans Runic font explicitly for inline runes.
-    func wurdaRunicFont(baseSize: CGFloat = WurdaFontMetrics.bodySize, relativeTo textStyle: Font.TextStyle = .body) -> some View {
-        self.font(WurdaTypography.runeInline(baseSize: baseSize, relativeTo: textStyle))
+    /// Sets the bundled Noto Sans Runic font (or a custom runic PostScript font name) explicitly for inline runes.
+    func wurdaRunicFont(baseSize: CGFloat = WurdaFontMetrics.bodySize, relativeTo textStyle: Font.TextStyle = .body, fontName: String? = nil) -> some View {
+        if let fontName {
+            return self.font(WurdaTypography.runeInline(fontName: fontName, baseSize: baseSize, relativeTo: textStyle))
+        }
+        return self.font(WurdaTypography.runeInline(baseSize: baseSize, relativeTo: textStyle))
     }
 
     /// Sets the bundled Noto Sans Gothic font explicitly for Gothic script text.

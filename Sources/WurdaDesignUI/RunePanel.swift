@@ -2,11 +2,14 @@ import SwiftUI
 import WurdaDesign
 
 public struct RunePanel: View {
+    @Environment(\.wurdaAccent) private var accent
+
     public let runes: String
     public let transliteration: String
     public let scriptName: String
     public let badgeText: String?
     public let badgeTone: WurdaLabelTone
+    public let runicFontName: String?
     public let actionTitle: String?
     public let action: (() -> Void)?
 
@@ -15,6 +18,7 @@ public struct RunePanel: View {
         transliteration: String,
         scriptName: String,
         status: WurdaAttestationStatus? = nil,
+        runicFontName: String? = nil,
         actionTitle: String? = nil,
         action: (() -> Void)? = nil
     ) {
@@ -23,6 +27,7 @@ public struct RunePanel: View {
         self.scriptName = scriptName
         self.badgeText = status?.displayName
         self.badgeTone = status == .attested ? .attested : .reconstructed
+        self.runicFontName = runicFontName
         self.actionTitle = actionTitle
         self.action = action
     }
@@ -33,6 +38,7 @@ public struct RunePanel: View {
         scriptName: String,
         badgeText: String?,
         badgeTone: WurdaLabelTone = .reconstructed,
+        runicFontName: String? = nil,
         actionTitle: String? = nil,
         action: (() -> Void)? = nil
     ) {
@@ -41,6 +47,7 @@ public struct RunePanel: View {
         self.scriptName = scriptName
         self.badgeText = badgeText
         self.badgeTone = badgeTone
+        self.runicFontName = runicFontName
         self.actionTitle = actionTitle
         self.action = action
     }
@@ -63,7 +70,7 @@ public struct RunePanel: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: WurdaSpace.s2) {
             Text(runes)
-                .wurdaRunePanelFont(compact: true)
+                .wurdaRunePanelFont(compact: true, fontName: runicFontName)
                 .foregroundStyle(WurdaColor.runePanelFg)
                 .wurdaSelectableText()
                 .accessibilityLabel(Text(runesVoiceOverLabel))
@@ -88,7 +95,7 @@ public struct RunePanel: View {
                     .buttonStyle(.plain)
                     .font(WurdaTypography.small)
                     .fontWeight(.semibold)
-                    .foregroundStyle(WurdaColor.runePanelLink)
+                    .foregroundStyle(accent.runePanelLink)
                     .frame(minHeight: WurdaLayout.minTouchTarget, alignment: .leading)
             }
         }

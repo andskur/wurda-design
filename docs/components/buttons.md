@@ -4,9 +4,9 @@ Three button styles cover primary actions, secondary actions, and inline text li
 
 ## Variants
 
-- **Primary:** `color.accent` fill with `color.on-accent` text; pressed/hover uses `color.accent.hover`.
+- **Primary:** `accent` fill from `\.wurdaAccent` (default `color.accent`) with `onAccent` text; pressed/hover uses `accentHover`.
 - **Secondary:** `color.bg.surface` fill, `color.border` outline, `color.text.primary` text; pressed/hover uses `color.bg.hover`.
-- **Plain:** transparent background with `color.accent` text; pressed/hover uses `color.accent.hover`.
+- **Plain:** transparent background with `accent` text from `\.wurdaAccent` (default `color.accent`); pressed/hover uses `accentHover`.
 
 All styles enforce a minimum height of **44 pt** on touch devices.
 

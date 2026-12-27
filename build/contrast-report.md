@@ -39,3 +39,24 @@ Minimum required WCAG 2.1 contrast ratio for all text pairs: **4.5:1**.
 | `color.label.attested.fg` on `color.label.attested.bg` | `#1E5631` / `#E3EFE6` | **7.30:1** | PASS | `#9ED3AE` / `#1F3326` | **7.94:1** | PASS |
 | `color.label.reconstructed.fg` on `color.label.reconstructed.bg` | `#6E4A12` / `#EFE6D8` | **6.40:1** | PASS | `#E8C98F` / `#3A2F1C` | **8.22:1** | PASS |
 | `color.nav.active.fg` on `color.nav.active.bg` | `#F6F4EF` / `#1E1D1A` | **15.33:1** | PASS | `#161513` / `#EFEBE3` | **15.35:1** | PASS |
+
+## Blue Accent Preset (`WurdaAccent.blue`)
+
+- **Lowest light ratio:** 6.52:1 (`color.accent on color.bg.hover`)
+- **Lowest night ratio:** 7.08:1 (`color.accent on color.bg.hover`)
+- **Result:** ALL PASS
+
+| Text pair | Light fg / bg | Light ratio | Light | Night fg / bg | Night ratio | Night |
+| --- | --- | --- | --- | --- | --- | --- |
+| `color.accent` on `color.bg.page` | `#1F5673` / `#F6F4EF` | **7.25:1** | PASS | `#8DBBD6` / `#161513` | **8.87:1** | PASS |
+| `color.accent` on `color.bg.surface` | `#1F5673` / `#FBFAF7` | **7.63:1** | PASS | `#8DBBD6` / `#1B1A17` | **8.46:1** | PASS |
+| `color.accent` on `color.bg.card` | `#1F5673` / `#FFFFFF` | **7.96:1** | PASS | `#8DBBD6` / `#201F1C` | **8.01:1** | PASS |
+| `color.accent` on `color.bg.hover` | `#1F5673` / `#ECE8E0` | **6.52:1** | PASS | `#8DBBD6` / `#2A2925` | **7.08:1** | PASS |
+| `color.accent.hover` on `color.bg.page` | `#153D52` / `#F6F4EF` | **10.49:1** | PASS | `#A9CFE3` / `#161513` | **11.05:1** | PASS |
+| `color.accent.hover` on `color.bg.surface` | `#153D52` / `#FBFAF7` | **11.05:1** | PASS | `#A9CFE3` / `#1B1A17` | **10.54:1** | PASS |
+| `color.accent.hover` on `color.bg.card` | `#153D52` / `#FFFFFF` | **11.53:1** | PASS | `#A9CFE3` / `#201F1C` | **9.98:1** | PASS |
+| `color.accent.hover` on `color.bg.hover` | `#153D52` / `#ECE8E0` | **9.44:1** | PASS | `#A9CFE3` / `#2A2925` | **8.82:1** | PASS |
+| `color.on-accent` on `color.accent` | `#FFFFFF` / `#1F5673` | **7.96:1** | PASS | `#161513` / `#8DBBD6` | **8.87:1** | PASS |
+| `color.on-accent` on `color.accent.hover` | `#FFFFFF` / `#153D52` | **11.53:1** | PASS | `#161513` / `#A9CFE3` | **11.05:1** | PASS |
+| `color.rune-panel.link` on `color.rune-panel.bg` | `#A9CFE3` / `#1E1D1A` | **10.21:1** | PASS | `#A9CFE3` / `#0E0D0B` | **11.77:1** | PASS |
+| `color.rune-panel.link` on `color.rune-panel.hover` | `#A9CFE3` / `#33312C` | **7.87:1** | PASS | `#A9CFE3` / `#2A2925` | **8.82:1** | PASS |

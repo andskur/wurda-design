@@ -110,4 +110,132 @@ struct WurdaDesignTests {
         let gothic = CTFontCreateWithName(WurdaFonts.notoSansGothic.postScriptName as CFString, 16, nil)
         #expect(Self.missingCodepoints(in: gothic, text: "𐍅𐌿𐌻𐍆𐍃").isEmpty)
     }
+
+    private static func relativeLuminance(_ hex: String) -> Double {
+        let rgb = parseHex(hex)
+        func linear(_ c: CGFloat) -> Double {
+            let d = Double(c)
+            return d <= 0.03928 ? d / 12.92 : pow((d + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * linear(rgb.r) + 0.7152 * linear(rgb.g) + 0.0722 * linear(rgb.b)
+    }
+
+    private static func contrastRatio(_ hexA: String, _ hexB: String) -> Double {
+        let a = relativeLuminance(hexA)
+        let b = relativeLuminance(hexB)
+        return (max(a, b) + 0.05) / (min(a, b) + 0.05)
+    }
+
+    @Test("WurdaAccent.red matches default color tokens and WurdaAccent.blue resolves light/dark accurately")
+    func accentPresetsResolve() throws {
+        let red = WurdaAccent.red
+        #expect(red.accentLightHex == WurdaColorTokens.accent.lightHex)
+        #expect(red.accentDarkHex == WurdaColorTokens.accent.darkHex)
+        #expect(red.accentHoverLightHex == WurdaColorTokens.accentHover.lightHex)
+        #expect(red.accentHoverDarkHex == WurdaColorTokens.accentHover.darkHex)
+        #expect(red.onAccentLightHex == WurdaColorTokens.onAccent.lightHex)
+        #expect(red.onAccentDarkHex == WurdaColorTokens.onAccent.darkHex)
+        #expect(red.runePanelLinkLightHex == WurdaColorTokens.runePanelLink.lightHex)
+        #expect(red.runePanelLinkDarkHex == WurdaColorTokens.runePanelLink.darkHex)
+        #expect(red.focusLightHex == WurdaColorTokens.focus.lightHex)
+        #expect(red.focusDarkHex == WurdaColorTokens.focus.darkHex)
+
+        let blue = WurdaAccent.blue
+        #expect(blue.accentLightHex == "#1F5673")
+        #expect(blue.accentDarkHex == "#8DBBD6")
+        #expect(blue.accentHoverLightHex == "#153D52")
+        #expect(blue.accentHoverDarkHex == "#A9CFE3")
+        #expect(blue.onAccentLightHex == "#FFFFFF")
+        #expect(blue.onAccentDarkHex == "#161513")
+        #expect(blue.runePanelLinkLightHex == "#A9CFE3")
+        #expect(blue.runePanelLinkDarkHex == "#A9CFE3")
+
+        #if canImport(AppKit)
+        let checks: [(NSColor, String, String)] = [
+            (blue.accentNSColor, blue.accentLightHex, blue.accentDarkHex),
+            (blue.accentHoverNSColor, blue.accentHoverLightHex, blue.accentHoverDarkHex),
+            (blue.onAccentNSColor, blue.onAccentLightHex, blue.onAccentDarkHex),
+            (blue.runePanelLinkNSColor, blue.runePanelLinkLightHex, blue.runePanelLinkDarkHex),
+            (blue.focusNSColor, blue.focusLightHex, blue.focusDarkHex),
+        ]
+        for (color, lightHex, darkHex) in checks {
+            let expectedLight = Self.parseHex(lightHex)
+            let expectedDark = Self.parseHex(darkHex)
+            var lightResolved: NSColor?
+            var darkResolved: NSColor?
+            NSAppearance(named: .aqua)?.performAsCurrentDrawingAppearance {
+                lightResolved = color.usingColorSpace(.sRGB)
+            }
+            NSAppearance(named: .darkAqua)?.performAsCurrentDrawingAppearance {
+                darkResolved = color.usingColorSpace(.sRGB)
+            }
+            let light = try #require(lightResolved)
+            let dark = try #require(darkResolved)
+            #expect(abs(light.redComponent - expectedLight.r) < 0.004)
+            #expect(abs(light.greenComponent - expectedLight.g) < 0.004)
+            #expect(abs(light.blueComponent - expectedLight.b) < 0.004)
+            #expect(abs(dark.redComponent - expectedDark.r) < 0.004)
+            #expect(abs(dark.greenComponent - expectedDark.g) < 0.004)
+            #expect(abs(dark.blueComponent - expectedDark.b) < 0.004)
+        }
+        #elseif canImport(UIKit) && !os(watchOS)
+        let checks: [(UIColor, String, String)] = [
+            (blue.accentUIColor, blue.accentLightHex, blue.accentDarkHex),
+            (blue.accentHoverUIColor, blue.accentHoverLightHex, blue.accentHoverDarkHex),
+            (blue.onAccentUIColor, blue.onAccentLightHex, blue.onAccentDarkHex),
+            (blue.runePanelLinkUIColor, blue.runePanelLinkLightHex, blue.runePanelLinkDarkHex),
+            (blue.focusUIColor, blue.focusLightHex, blue.focusDarkHex),
+        ]
+        for (color, lightHex, darkHex) in checks {
+            let expectedLight = Self.parseHex(lightHex)
+            let expectedDark = Self.parseHex(darkHex)
+            let light = color.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
+            let dark = color.resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark))
+            var lr: CGFloat = 0, lg: CGFloat = 0, lb: CGFloat = 0, la: CGFloat = 0
+            var dr: CGFloat = 0, dg: CGFloat = 0, db: CGFloat = 0, da: CGFloat = 0
+            light.getRed(&lr, green: &lg, blue: &lb, alpha: &la)
+            dark.getRed(&dr, green: &dg, blue: &db, alpha: &da)
+            #expect(abs(lr - expectedLight.r) < 0.004)
+            #expect(abs(lg - expectedLight.g) < 0.004)
+            #expect(abs(lb - expectedLight.b) < 0.004)
+            #expect(abs(dr - expectedDark.r) < 0.004)
+            #expect(abs(dg - expectedDark.g) < 0.004)
+            #expect(abs(db - expectedDark.b) < 0.004)
+        }
+        #endif
+    }
+
+    @Test("Red and blue accent presets pass WCAG 2.1 AA contrast on all surfaces")
+    func accentContrastAA() {
+        let lightBgs = [
+            WurdaColorTokens.bgPage.lightHex,
+            WurdaColorTokens.bgSurface.lightHex,
+            WurdaColorTokens.bgCard.lightHex,
+            WurdaColorTokens.bgHover.lightHex,
+        ]
+        let darkBgs = [
+            WurdaColorTokens.bgPage.darkHex,
+            WurdaColorTokens.bgSurface.darkHex,
+            WurdaColorTokens.bgCard.darkHex,
+            WurdaColorTokens.bgHover.darkHex,
+        ]
+        for accent in [WurdaAccent.red, WurdaAccent.blue] {
+            for bg in lightBgs {
+                #expect(Self.contrastRatio(accent.accentLightHex, bg) >= 4.5)
+                #expect(Self.contrastRatio(accent.accentHoverLightHex, bg) >= 4.5)
+            }
+            for bg in darkBgs {
+                #expect(Self.contrastRatio(accent.accentDarkHex, bg) >= 4.5)
+                #expect(Self.contrastRatio(accent.accentHoverDarkHex, bg) >= 4.5)
+            }
+            #expect(Self.contrastRatio(accent.onAccentLightHex, accent.accentLightHex) >= 4.5)
+            #expect(Self.contrastRatio(accent.onAccentLightHex, accent.accentHoverLightHex) >= 4.5)
+            #expect(Self.contrastRatio(accent.onAccentDarkHex, accent.accentDarkHex) >= 4.5)
+            #expect(Self.contrastRatio(accent.onAccentDarkHex, accent.accentHoverDarkHex) >= 4.5)
+            #expect(Self.contrastRatio(accent.runePanelLinkLightHex, WurdaColorTokens.runePanelBg.lightHex) >= 4.5)
+            #expect(Self.contrastRatio(accent.runePanelLinkLightHex, WurdaColorTokens.runePanelHover.lightHex) >= 4.5)
+            #expect(Self.contrastRatio(accent.runePanelLinkDarkHex, WurdaColorTokens.runePanelBg.darkHex) >= 4.5)
+            #expect(Self.contrastRatio(accent.runePanelLinkDarkHex, WurdaColorTokens.runePanelHover.darkHex) >= 4.5)
+        }
+    }
 }
