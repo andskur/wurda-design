@@ -11,8 +11,8 @@
         "$description": "Headwords, lemmas, and inflected forms."
       },
       "runic": {
-        "$value": ["Noto Sans Runic", "serif"],
-        "$description": "Sole runic script font. Always set explicitly."
+        "$value": ["Wurda Runes", "Noto Sans Runic", "serif"],
+        "$description": "Primary runic script font with Noto Sans Runic fallback for unmapped signs. Always set explicitly."
       },
       "gothic": {
         "$value": ["Noto Sans Gothic", "serif"],

@@ -5,7 +5,7 @@ High-contrast ink display panel for runic spellings in both light and night them
 ## Rules
 
 - Never displays runes without their transliteration and script name nearby.
-- Always sets **Noto Sans Runic** explicitly with `0.06em` tracking, or a caller-supplied PostScript font name via `runicFontName` (for example, staveless runes).
+- Always sets **Wurda Runes** first (with **Noto Sans Runic** fallback) and `0.06em` tracking, or a caller-supplied PostScript font name via `runicFontName` (for example, staveless runes).
 - Optional status pill and action link (`runePanelLink` from `\.wurdaAccent`, default `color.rune-panel.link`, minimum 44 pt touch target).
 - Runes and transliteration remain selectable for copying on iOS and macOS (text selection is omitted on watchOS).
 

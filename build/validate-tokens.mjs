@@ -203,6 +203,16 @@ for (const [name, tok] of lightMap.entries()) {
 }
 
 // Verify each font stack's PRIMARY bundled family covers the real dataset characters.
+function hasTtfTable(filePath, tableTag) {
+  const buf = fs.readFileSync(filePath);
+  const numTables = buf.readUInt16BE(4);
+  for (let i = 0; i < numTables; i++) {
+    const rec = 12 + i * 16;
+    if (buf.toString("ascii", rec, rec + 4) === tableTag) return true;
+  }
+  return false;
+}
+
 const STACK_PRIMARY_FILES = {
   "Inter": [
     "fonts/inter/Inter-Regular.ttf",
@@ -214,6 +224,10 @@ const STACK_PRIMARY_FILES = {
     "fonts/source-serif-4/SourceSerif4-Regular.ttf",
     "fonts/source-serif-4/SourceSerif4-Semibold.ttf",
     "fonts/source-serif-4/SourceSerif4-It.ttf",
+  ],
+  "Wurda Runes": [
+    "fonts/wurda-runes/WurdaRunes-Regular.ttf",
+    "fonts/wurda-runes/WurdaRunes-Bold.ttf",
   ],
   "Noto Sans Runic": [
     "fonts/noto-sans-runic/NotoSansRunic-Regular.ttf",
@@ -253,13 +267,34 @@ for (const f of uiFiles) {
   checkCodepoints(f, lemmaNfc, `font.family.ui[0] (${uiFirst}) real lexicon NFC charset`);
 }
 
-// Verify font.family.runic[0] covers all 24 Elder Futhark and 16 Younger Futhark runes.
+// Verify font.family.runic[0] covers all five runic alphabets, keyboard long-press forms, word dividers, space, and ZWJ.
 const runicFirst = lightMap.get("font.family.runic").value[0];
+const runicFiles = STACK_PRIMARY_FILES[runicFirst];
+if (!runicFiles) throw new Error(`Unknown primary runic font family: ${runicFirst}`);
 const elderFuthark = [..."ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ"].map((c) => c.codePointAt(0));
 const youngerFuthark = [..."ᚠᚢᚦᚬᚱᚴᚼᚾᛁᛅᛋᛏᛒᛘᛚᛦ"].map((c) => c.codePointAt(0));
-for (const f of STACK_PRIMARY_FILES[runicFirst]) {
+const shortTwig = [..."ᚠᚢᚦᚭᚱᚴᚽᚿᛁᛆᛌᛐᛒᛙᛚᛧ"].map((c) => c.codePointAt(0));
+const futhorc = [..."ᚠᚢᚦᚩᚱᚳᚷᚹᚻᚾᛁᛄᛇᛈᛉᛋᛏᛒᛖᛗᛚᛝᛟᛞᚪᚫᚣᛠᛣᛤᚸᛢᛥ"].map((c) => c.codePointAt(0));
+const medievalAndForms = [..."ᚡᚤᚧᚮᚯᚵᚶᛂᛑᛓᛔᛛᛡᛯ"].map((c) => c.codePointAt(0));
+const dividersAndControls = [0x0020, 0x16eb, 0x16ec, 0x16ed, 0x200d];
+for (const f of runicFiles) {
   checkCodepoints(f, elderFuthark, `font.family.runic[0] (${runicFirst}) Elder Futhark (24)`);
-  checkCodepoints(f, youngerFuthark, `font.family.runic[0] (${runicFirst}) Younger Futhark (16)`);
+  checkCodepoints(f, youngerFuthark, `font.family.runic[0] (${runicFirst}) Younger Futhark Long-Branch (16)`);
+  checkCodepoints(f, shortTwig, `font.family.runic[0] (${runicFirst}) Younger Futhark Short-Twig (16)`);
+  checkCodepoints(f, futhorc, `font.family.runic[0] (${runicFirst}) Anglo-Frisian Futhorc (33)`);
+  checkCodepoints(f, medievalAndForms, `font.family.runic[0] (${runicFirst}) Medieval runes and long-press forms`);
+  checkCodepoints(f, dividersAndControls, `font.family.runic[0] (${runicFirst}) word dividers, space, and U+200D ZWJ`);
+  if (!hasTtfTable(path.join(rootDir, f), "GSUB")) {
+    throw new Error(`${f} is missing OpenType GSUB table required for bindrunes`);
+  }
+}
+
+// Also verify the secondary Noto Sans Runic fallback remains intact for unmapped signs (e.g. U+16A5).
+const runicFallback = lightMap.get("font.family.runic").value[1];
+if (runicFallback && STACK_PRIMARY_FILES[runicFallback]) {
+  for (const f of STACK_PRIMARY_FILES[runicFallback]) {
+    checkCodepoints(f, [0x16a5, 0x16e8, 0x16ee, 0x16f0], `font.family.runic[1] (${runicFallback}) fallback signs`);
+  }
 }
 
 // Verify font.family.gothic[0] covers Gothic sample.
@@ -270,5 +305,5 @@ for (const f of STACK_PRIMARY_FILES[gothicFirst]) {
 }
 
 console.log(
-  `Validated ${lightMap.size} tokens (${REQUIRED_COLORS.length} semantic colors) and primary font stacks against ${lemmaCharset.nfc.length} NFC / ${lemmaCharset.nfd.length} NFD lexicon codepoints (${lemmaCharset.source}), 24 Elder + 16 Younger Futhark runes, and Gothic.`,
+  `Validated ${lightMap.size} tokens (${REQUIRED_COLORS.length} semantic colors) and primary font stacks against ${lemmaCharset.nfc.length} NFC / ${lemmaCharset.nfd.length} NFD lexicon codepoints (${lemmaCharset.source}), all 5 runic alphabets + dividers + ZWJ/GSUB, and Gothic.`,
 );

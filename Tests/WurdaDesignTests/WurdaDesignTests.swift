@@ -90,16 +90,45 @@ struct WurdaDesignTests {
         return missing
     }
 
-    @Test("Noto Sans Runic covers all 24 Elder Futhark and 16 Younger Futhark runes")
+    @Test("Wurda Runes covers all 5 alphabets, dividers, and ZWJ, and falls back to Noto Sans Runic for missing signs")
     func runicGlyphCoverage() {
         WurdaFonts.registerAll()
-        let font = CTFontCreateWithName(WurdaFonts.notoSansRunic.postScriptName as CFString, 24, nil)
-        let elder = "ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ"
-        let younger = "ᚠᚢᚦᚬᚱᚴᚼᚾᛁᛅᛋᛏᛒᛘᛚᛦ"
-        #expect(elder.unicodeScalars.count == 24)
-        #expect(younger.unicodeScalars.count == 16)
-        #expect(Self.missingCodepoints(in: font, text: elder).isEmpty)
-        #expect(Self.missingCodepoints(in: font, text: younger).isEmpty)
+        let allRunes = "ᚠᚡᚢᚣᚤᚦᚧᚨᚩᚪᚫᚬᚭᚮᚯᚱᚲᚳᚴᚵᚶᚷᚸᚹᚺᚻᚼᚽᚾᚿᛁᛂᛃᛄᛅᛆᛇᛈᛉᛊᛋᛌᛏᛐᛑᛒᛓᛔᛖᛗᛘᛙᛚᛛᛜᛝᛞᛟᛠᛡᛢᛣᛤᛥᛦᛧ᛫᛬᛭ᛯ"
+        #expect(allRunes.unicodeScalars.count == 70)
+        for face in [WurdaFonts.wurdaRunes, WurdaFonts.wurdaRunesBold] {
+            let font = CTFontCreateWithName(face.postScriptName as CFString, 24, nil)
+            #expect(Self.missingCodepoints(in: font, text: allRunes + " \u{200D}").isEmpty)
+            // Verify U+16A5 (ᚥ) is absent from Wurda Runes itself.
+            #expect(Self.missingCodepoints(in: font, text: "\u{16A5}") == ["U+16A5"])
+        }
+
+        // Verify CoreText cascade fallback resolves U+16A5 (ᚥ) to NotoSansRunic-Regular.
+        let sample = "\u{16A5}" as CFString
+        let range = CFRange(location: 0, length: 1)
+        let ctFont = WurdaTypography.runicCTFont(size: 24)
+        #expect((CTFontCopyPostScriptName(ctFont) as String) == WurdaFonts.wurdaRunes.postScriptName)
+        let resolvedCT = CTFontCreateForString(ctFont, sample, range)
+        #expect((CTFontCopyPostScriptName(resolvedCT) as String) == WurdaFonts.notoSansRunic.postScriptName)
+        #expect(Self.missingCodepoints(in: resolvedCT, text: "\u{16A5}").isEmpty)
+
+        // Verify standard rune stays in WurdaRunes-Regular.
+        let runeSample = "ᚠ" as CFString
+        let resolvedRune = CTFontCreateForString(ctFont, runeSample, range)
+        #expect((CTFontCopyPostScriptName(resolvedRune) as String) == WurdaFonts.wurdaRunes.postScriptName)
+
+        #if canImport(UIKit)
+        let uiFont = WurdaTypography.runicUIFont(size: 24)
+        let resolvedUI = CTFontCreateForString(uiFont as CTFont, sample, range)
+        #expect((CTFontCopyPostScriptName(resolvedUI) as String) == WurdaFonts.notoSansRunic.postScriptName)
+        #elseif canImport(AppKit)
+        let nsFont = WurdaTypography.runicNSFont(size: 24)
+        let resolvedNS = CTFontCreateForString(nsFont as CTFont, sample, range)
+        #expect((CTFontCopyPostScriptName(resolvedNS) as String) == WurdaFonts.notoSansRunic.postScriptName)
+        #endif
+
+        // Verify Noto Sans Runic fallback directly covers U+16A5 and lore-only runes.
+        let noto = CTFontCreateWithName(WurdaFonts.notoSansRunic.postScriptName as CFString, 24, nil)
+        #expect(Self.missingCodepoints(in: noto, text: "\u{16A5}ᛨᛮᛰ").isEmpty)
     }
 
     @Test("Source Serif 4 covers Latin Extended letters and combining marks, and Gothic covers sample text")

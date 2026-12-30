@@ -271,6 +271,8 @@ const FONT_FILES = [
   { family: "Source Serif 4", weight: 400, style: "normal", srcDir: "source-serif-4", stem: "SourceSerif4-Regular", android: "source_serif_4_regular" },
   { family: "Source Serif 4", weight: 600, style: "normal", srcDir: "source-serif-4", stem: "SourceSerif4-Semibold", android: "source_serif_4_semibold" },
   { family: "Source Serif 4", weight: 400, style: "italic", srcDir: "source-serif-4", stem: "SourceSerif4-It", android: "source_serif_4_italic" },
+  { family: "Wurda Runes", weight: 400, style: "normal", srcDir: "wurda-runes", stem: "WurdaRunes-Regular", android: "wurda_runes_regular" },
+  { family: "Wurda Runes", weight: 700, style: "normal", srcDir: "wurda-runes", stem: "WurdaRunes-Bold", android: "wurda_runes_bold" },
   { family: "Noto Sans Runic", weight: 400, style: "normal", srcDir: "noto-sans-runic", stem: "NotoSansRunic-Regular", android: "noto_sans_runic_regular" },
   { family: "Noto Sans Gothic", weight: 400, style: "normal", srcDir: "noto-sans-gothic", stem: "NotoSansGothic-Regular", android: "noto_sans_gothic_regular" },
 ];

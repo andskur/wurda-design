@@ -63,6 +63,8 @@ class WurdaThemeTest {
             R.font.source_serif_4_regular,
             R.font.source_serif_4_semibold,
             R.font.source_serif_4_italic,
+            R.font.wurda_runes_regular,
+            R.font.wurda_runes_bold,
             R.font.noto_sans_runic_regular,
             R.font.noto_sans_gothic_regular,
         )
@@ -79,8 +81,12 @@ class WurdaThemeTest {
         assertNotNull(WurdaUiFontFamily)
         assertNotNull(WurdaLemmaFontFamily)
         assertNotNull(WurdaRunicFontFamily)
+        assertNotNull(WurdaNotoRunicFontFamily)
         assertNotNull(WurdaGothicFontFamily)
         assertEquals(WurdaRunicFontFamily, WurdaDefaultTextStyles.runePanel.fontFamily)
+        assertNotNull(createWurdaRunicTypeface(context, 400))
+        assertNotNull(createWurdaRunicTypeface(context, 700))
+        assertNotNull(wurdaRunicFallbackFontFamily(context))
         assertEquals(WurdaGothicFontFamily, WurdaDefaultTextStyles.gothic().fontFamily)
         assertEquals(WurdaLemmaFontFamily, WurdaDefaultTextStyles.headword.fontFamily)
         assertEquals("o\u0328\u0304", normalizeLemmaForDisplay("\u01ED"))

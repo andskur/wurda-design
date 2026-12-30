@@ -5,7 +5,7 @@ Collapsible tree of descendant language reflexes from a headword, with branch li
 ## Rules
 
 - Shows the full language name (`languageName`, falling back to `languageCode`) in `color.text.muted`.
-- Each term uses its own script font explicitly: **Noto Sans Gothic** for `got` and Gothic codepoints, **Noto Sans Runic** for Runic codepoints, and **Source Serif 4** for Latin forms.
+- Each term uses its own script font explicitly: **Noto Sans Gothic** for `got` and Gothic codepoints, **Wurda Runes** (falling back to **Noto Sans Runic**) for Runic codepoints, and **Source Serif 4** for Latin forms.
 - Terms in right-to-left scripts (Hebrew, Arabic, Syriac) are isolated with Unicode FSI/PDI marks (`\u{2068}...\u{2069}`) inside LTR rows so surrounding Latin text is not reordered.
 - When a term carries a Latin spelling (`roman`) from Wiktionary, it renders directly after the term in `color.text.muted`. Never fabricate or transliterate spellings at runtime.
 - Branch lines (`color.border`) connect children under each expanded parent.

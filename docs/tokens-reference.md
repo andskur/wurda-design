@@ -38,7 +38,7 @@ This reference is generated directly from the DTCG 2025.10 source files in `toke
 | --- | --- | --- |
 | `font.family.ui` | Inter, system-ui, -apple-system, sans-serif | `--wurda-font-family-ui` |
 | `font.family.lemma` | Source Serif 4, Georgia, serif | `--wurda-font-family-lemma` |
-| `font.family.runic` | Noto Sans Runic, serif | `--wurda-font-family-runic` |
+| `font.family.runic` | Wurda Runes, Noto Sans Runic, serif | `--wurda-font-family-runic` |
 | `font.family.gothic` | Noto Sans Gothic, serif | `--wurda-font-family-gothic` |
 
 ## Font Weights
