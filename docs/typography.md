@@ -1,6 +1,6 @@
 # Typography
 
-All four typefaces are bundled locally. Sizes scale with the reader's setting: `rem` on web (16 px base), Dynamic Type on iOS (`Font.custom(_:size:relativeTo:)`), and `sp` on Android.
+All five typefaces are bundled locally. Sizes scale with the reader's setting: `rem` on web (16 px base), Dynamic Type on iOS (`Font.custom(_:size:relativeTo:)` / `@ScaledMetric`), and `sp` on Android.
 
 ## Font Families and Weights
 
@@ -8,7 +8,7 @@ All four typefaces are bundled locally. Sizes scale with the reader's setting: `
 | --- | --- | --- |
 | `ui` | Inter | 400, 500, 600, 700 |
 | `lemma` | Source Serif 4 | 400, 600, 400 italic |
-| `runic` | Noto Sans Runic | 400 (sole runic font) |
+| `runic` | Wurda Runes, Noto Sans Runic | 400, 700 (Wurda Runes); 400 (Noto Sans Runic fallback) |
 | `gothic` | Noto Sans Gothic | 400 |
 
 ## Type Scale
@@ -23,5 +23,5 @@ All four typefaces are bundled locally. Sizes scale with the reader's setting: `
 | Small | 13 | 400 | Inter, line height 1.4 |
 | Label | 12 | 600 (semibold) | Inter, line height 1.4 |
 | Section heading | 13 | 600 (semibold) | Inter, uppercase, 0.08em tracking, `color.text.muted` |
-| Rune panel | 44 / 34 | 400 | Noto Sans Runic, 0.06em tracking, line height 1.15 |
-| Rune inline | 1.1x surrounding text | 400 | Noto Sans Runic set explicitly |
+| Rune panel | 44 / 34 | 400 | Wurda Runes (fallback Noto Sans Runic), 0.06em tracking, line height 1.15 |
+| Rune inline | 1.1x surrounding text | 400 | Wurda Runes (fallback Noto Sans Runic) set explicitly |

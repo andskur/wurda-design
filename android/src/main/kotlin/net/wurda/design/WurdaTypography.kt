@@ -1,5 +1,10 @@
 package net.wurda.design
 
+import android.content.Context
+import android.graphics.Typeface
+import android.graphics.fonts.Font as PlatformFont
+import android.graphics.fonts.FontFamily as PlatformFontFamily
+import android.os.Build
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -34,8 +39,43 @@ val WurdaLemmaFontFamily = FontFamily(
 )
 
 val WurdaRunicFontFamily = FontFamily(
+    Font(R.font.wurda_runes_regular, weight = FontWeight.Normal),
+    Font(R.font.wurda_runes_bold, weight = FontWeight.Bold),
+)
+
+val WurdaNotoRunicFontFamily = FontFamily(
     Font(R.font.noto_sans_runic_regular, weight = FontWeight.Normal),
 )
+
+/**
+ * Creates a platform [Typeface] using Wurda Runes first and falling back to Noto Sans Runic
+ * on API 29+ for signs that Wurda Runes omits (such as U+16A5, U+16E8, U+16EE, U+16F0).
+ */
+fun createWurdaRunicTypeface(context: Context, weight: Int = 400): Typeface {
+    val primaryRes = if (weight >= 600) R.font.wurda_runes_bold else R.font.wurda_runes_regular
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        val primaryFamily = PlatformFontFamily.Builder(
+            PlatformFont.Builder(context.resources, primaryRes)
+                .setWeight(if (weight >= 600) 700 else 400)
+                .build(),
+        ).build()
+        val fallbackFamily = PlatformFontFamily.Builder(
+            PlatformFont.Builder(context.resources, R.font.noto_sans_runic_regular)
+                .setWeight(400)
+                .build(),
+        ).build()
+        return Typeface.CustomFallbackBuilder(primaryFamily)
+            .addCustomFallback(fallbackFamily)
+            .build()
+    }
+    return context.resources.getFont(primaryRes)
+}
+
+/**
+ * Compose [FontFamily] using Wurda Runes with Noto Sans Runic as custom fallback on API 29+.
+ */
+fun wurdaRunicFallbackFontFamily(context: Context, weight: Int = 400): FontFamily =
+    FontFamily(createWurdaRunicTypeface(context, weight))
 
 val WurdaGothicFontFamily = FontFamily(
     Font(R.font.noto_sans_gothic_regular, weight = FontWeight.Normal),

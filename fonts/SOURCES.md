@@ -1,6 +1,18 @@
 # Font Sources
 
-All fonts in `wurda-design` are fetched directly from their upstream projects' official GitHub releases (never from a CDN) and committed unmodified with no subsetting. Each family's SIL Open Font License 1.1 file lives alongside its font files as `OFL.txt`.
+All upstream fonts in `wurda-design` are fetched directly from their official GitHub releases (never from a CDN) and committed unmodified with no subsetting. Each OFL family's SIL Open Font License 1.1 file lives alongside its font files as `OFL.txt`. `Wurda Runes` is drawn in-house and licensed under the MIT License like this repository.
+
+## Wurda Runes
+
+- **Origin:** Drawn from scratch for Wurda (`fonts/wurda-runes/build.py` and `fonts/wurda-runes/bindrunes.tsv`), with proportions following the short Gallehus horn (DR 12).
+- **Files:**
+  - `fonts/wurda-runes/WurdaRunes-Regular.ttf` / `.woff2` (400, bundled)
+  - `fonts/wurda-runes/WurdaRunes-Bold.ttf` / `.woff2` (700, bundled)
+  - `fonts/wurda-runes/WurdaRunes-Light.ttf` / `.woff2` (source weight, not bundled)
+  - `fonts/wurda-runes/build.py`, `fonts/wurda-runes/bindrunes.tsv`, `fonts/wurda-runes/README.md`
+- **Bindrunes & ZWJ:** Contains 115 bindrunes formed via OpenType `GSUB` `ccmp` with `U+200D` (zero width joiner). Preserve `U+200D` and `GSUB` untouched.
+- **Metrics:** Same rune height (`714`) and line box (`1069 / -293`, em `1000`) as Noto Sans Runic.
+- **Licence:** MIT License (same as `wurda-design`).
 
 ## Inter
 
@@ -84,4 +96,12 @@ ca3b17ed1e3e668ffd9e03385cfd46e1b095df783de53710d25d41241496026b  fonts/source-s
 6b053e98f0838afe81f3e784727be4583a7c13bb42f198dc5202ecffee0aaee0  fonts/source-serif-4/SourceSerif4-Regular.woff2
 457a13ac92e977d82e376038a2daac7fdb5433610910bf5787bdf6c1c3781865  fonts/source-serif-4/SourceSerif4-Semibold.woff2
 75784a295293a8992f5a8d99210566e0064a012e6dab6731305e3787f15896c7  fonts/source-serif-4/OFL.txt
+0410d2e7775da954e594f8ee95298b4878bc2be53b5cb5eaccdc8e1a8732f294  fonts/wurda-runes/WurdaRunes-Bold.ttf
+218a834ed0c4f8f2f510368eab353b6c6648749f877e12e5eac4dfbbd8c230d3  fonts/wurda-runes/WurdaRunes-Bold.woff2
+5d3e2e098d2a73c38169a6d0b92883332f2ff4fc2255bc6c543f0ee641465995  fonts/wurda-runes/WurdaRunes-Light.ttf
+06dddc17795879d622eb9adfca50eb18878f18c848e76ce001ddb79eb0aba0b8  fonts/wurda-runes/WurdaRunes-Light.woff2
+b315f95c8a28fa536143bb7eb152b981755ca5ba1879d329d8296b5dda26955a  fonts/wurda-runes/WurdaRunes-Regular.ttf
+b81737e16fdd2ebc0bf25b5ab36db322f387d679b18732d741291922315def70  fonts/wurda-runes/WurdaRunes-Regular.woff2
+d88cbeded69d1c6d4c74c12b6c275b0c69058f5a251d04dc138fb01384fa228f  fonts/wurda-runes/bindrunes.tsv
+3081919960c75700110a418657855e4f79d5693875d638c672f6b9a8a065df92  fonts/wurda-runes/build.py
 ```

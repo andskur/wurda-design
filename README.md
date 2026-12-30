@@ -2,7 +2,7 @@
 
 Shared design system tokens, bundled fonts, native theme packages, and documentation for Wurda across web, iOS, and Android.
 
-The code, tokens and generated packages are under the MIT License, see [LICENSE](LICENSE). No packages are published to a registry yet: consume them by git commit as described in [Platform Consumption](docs/platforms.md). Bundled fonts keep their SIL Open Font License 1.1 files under `fonts/<family>/OFL.txt` and are combined in [`FONT-NOTICES.md`](FONT-NOTICES.md).
+The code, tokens and generated packages are under the MIT License, see [LICENSE](LICENSE). No packages are published to a registry yet: consume them by git commit as described in [Platform Consumption](docs/platforms.md). `Wurda Runes` is under the MIT License; the four upstream fonts keep their SIL Open Font License 1.1 files under `fonts/<family>/OFL.txt`. All font notices are combined in [`FONT-NOTICES.md`](FONT-NOTICES.md).
 
 ## Documentation
 
@@ -28,7 +28,7 @@ The code, tokens and generated packages are under the MIT License, see [LICENSE]
 ## Layout
 
 - `tokens/`: W3C Design Tokens (DTCG 2025.10) source files (`base/` for light colors, typography, and metrics; `themes/night.json` for night overrides).
-- `fonts/`: Unmodified upstream font releases (Inter, Source Serif 4, Noto Sans Runic, Noto Sans Gothic) with `OFL.txt` and `fonts/SOURCES.md`.
+- `fonts/`: Bundled font families (`wurda-runes` drawn for Wurda under MIT; unmodified upstream releases for Inter, Source Serif 4, Noto Sans Runic, and Noto Sans Gothic with `OFL.txt`) and `fonts/SOURCES.md`.
 - `build/`: Style Dictionary configuration, DTCG validation, font glyph checks, WCAG contrast check, and `build/contrast-report.md`.
 - `web/`: Generated `@wurda/design` web package (`tokens.css`, `fonts.css`, `fonts/`, `index.js`, `index.d.ts`).
 - `Sources/WurdaDesign/`: Generated Swift Asset Catalog (`Colors.xcassets`), bundled TTF fonts, `FONT-NOTICES.md`, and `WurdaTokens.swift`.

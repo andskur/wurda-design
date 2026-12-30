@@ -12,7 +12,7 @@ Runes are never shown without their transliteration and script name nearby. Larg
 
 ## 3. Explicit Script Fonts
 
-Platforms do not guarantee built-in runic or Gothic fonts. Every platform bundles the four SIL OFL fonts locally and sets **Noto Sans Runic** and **Noto Sans Gothic** explicitly on those spans.
+Platforms do not guarantee built-in runic or Gothic fonts. Every platform bundles **Wurda Runes** (MIT) and the four SIL OFL fonts locally and sets **Wurda Runes** (with **Noto Sans Runic** fallback) and **Noto Sans Gothic** explicitly on those spans.
 
 ## 4. Accessible by Default
 

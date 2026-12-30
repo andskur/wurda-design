@@ -1,8 +1,8 @@
 # Rune and Script Rules
 
-## One Rune Font
+## Wurda Runes First
 
-Use **Noto Sans Runic** exclusively for runic text (`U+16A0` to `U+16FF`). Do not add BabelStone Runic or a second rune face. Never rely on system fallback fonts for runes or Gothic.
+Use **Wurda Runes** first for runic text (`U+16A0` to `U+16FF`), with **Noto Sans Runic** kept as the immediate fallback for any sign that Wurda Runes lacks (for example `ᚥ` `U+16A5`, `ᛨ`, `ᛮ`, `ᛰ`). Preserve `U+200D` (zero width joiner) and the `GSUB` `ccmp` bindrune feature when bundling or copying the font. Never rely on system fallback fonts for runes or Gothic. Staveless runes may override the face with a caller-supplied font name (BabelStone Runic Staveless).
 
 ## Always Show Transliteration and Script Name
 

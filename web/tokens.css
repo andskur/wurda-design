@@ -29,7 +29,7 @@
 
   --wurda-font-family-ui: Inter, system-ui, -apple-system, sans-serif;
   --wurda-font-family-lemma: "Source Serif 4", Georgia, serif;
-  --wurda-font-family-runic: "Noto Sans Runic", serif;
+  --wurda-font-family-runic: "Wurda Runes", "Noto Sans Runic", serif;
   --wurda-font-family-gothic: "Noto Sans Gothic", serif;
   --wurda-font-weight-regular: 400;
   --wurda-font-weight-medium: 500;

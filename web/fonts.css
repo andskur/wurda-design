@@ -57,6 +57,22 @@
 }
 
 @font-face {
+  font-family: "Wurda Runes";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/WurdaRunes-Regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Wurda Runes";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./fonts/WurdaRunes-Bold.woff2") format("woff2");
+}
+
+@font-face {
   font-family: "Noto Sans Runic";
   font-style: normal;
   font-weight: 400;

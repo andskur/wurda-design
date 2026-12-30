@@ -6,7 +6,7 @@ Interactive runic input keyboard displaying each rune alongside its transliterat
 
 - Every key is at least **44 pt** tall (`layout.min-touch-target`).
 - Always shows the script name as a section heading above the grid so script context and transliteration stay nearby.
-- Uses **Noto Sans Runic** explicitly on every key glyph.
+- Uses **Wurda Runes** first (with **Noto Sans Runic** fallback) explicitly on every key glyph.
 - VoiceOver announces `<script name> rune <letter>`.
 
 ## Tokens
