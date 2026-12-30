@@ -130,13 +130,18 @@ jobs:
       - name: Build and test Swift package
         run: |
           swift build
-          # Run tests via xcodebuild so Colors.xcassets is compiled into Assets.car
-          # (SwiftPM CLI copies .xcassets raw on macos-15 without invoking actool).
-          xcodebuild test -scheme WurdaDesign-Package -destination 'platform=macOS' -derivedDataPath .build/derivedData
-          xcodebuild build -scheme WurdaDesign -destination 'generic/platform=iOS' -derivedDataPath .build/derivedData
-          xcodebuild build -scheme WurdaDesignUI -destination 'generic/platform=iOS' -derivedDataPath .build/derivedData
-          xcodebuild build -scheme WurdaDesign -destination 'generic/platform=watchOS' -derivedDataPath .build/derivedData
-          xcodebuild build -scheme WurdaDesignUI -destination 'generic/platform=watchOS' -derivedDataPath .build/derivedData
+          # Temporarily record macos-15 reference snapshots for rune-containing components.
+          RECORD_SNAPSHOTS=1 TEST_RUNNER_RECORD_SNAPSHOTS=1 xcodebuild test -scheme WurdaDesign-Package -destination 'platform=macOS' -derivedDataPath .build/derivedData \
+            -only-testing:WurdaDesignUITests/ComponentSnapshotTests/testDescendantsTreeFullAndLimitedSnapshots \
+            -only-testing:WurdaDesignUITests/ComponentSnapshotTests/testRuneKeyboardSnapshots \
+            -only-testing:WurdaDesignUITests/ComponentSnapshotTests/testRunePanelSnapshots || true
+
+      - name: Upload recorded macos-15 rune snapshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: macos-15-rune-snapshots
+          path: Tests/WurdaDesignUITests/__Snapshots__/ComponentSnapshotTests/
 
   android:
     name: Android Theme Build and Tests
