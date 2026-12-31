@@ -1,0 +1,1513 @@
+{
+  "projectionPoints": [
+    {
+      "name": "Reykjavik",
+      "lon": -21.9426,
+      "lat": 64.1466,
+      "x": -1455.1382044726688,
+      "y": -1205.4975095073817
+    },
+    {
+      "name": "Bergen",
+      "lon": 5.323,
+      "lat": 60.397,
+      "x": -292.5626365066018,
+      "y": -470.383953200509
+    },
+    {
+      "name": "Stockholm",
+      "lon": 18.0686,
+      "lat": 59.3293,
+      "x": 375.45082709862015,
+      "y": -366.1535722306939
+    },
+    {
+      "name": "Lund",
+      "lon": 13.1936,
+      "lat": 55.704,
+      "x": 128.70747608492516,
+      "y": 28.780706462062877
+    },
+    {
+      "name": "Piraeus",
+      "lon": 23.6433,
+      "lat": 37.9446,
+      "x": 1080.2975686568452,
+      "y": 1810.7059124995003
+    },
+    {
+      "name": "GR 90",
+      "lon": -56.6833,
+      "lat": 74.3333,
+      "x": -1720.206365166054,
+      "y": -2866.516749275148
+    },
+    {
+      "name": "Jelling",
+      "lon": 9.4197,
+      "lat": 55.7567,
+      "x": -92.60445310964049,
+      "y": 24.277930188759456
+    },
+    {
+      "name": "Sigtuna",
+      "lon": 17.7235,
+      "lat": 59.6174,
+      "x": 354.2555456611682,
+      "y": -394.2343320028352
+    },
+    {
+      "name": "Staraja Ladoga",
+      "lon": 32.3005,
+      "lat": 60.0048,
+      "x": 1094.0204740098789,
+      "y": -587.6458723504907
+    },
+    {
+      "name": "Maeshowe",
+      "lon": -3.1886,
+      "lat": 58.9965,
+      "x": -756.7290982361351,
+      "y": -390.2901853672178
+    }
+  ],
+  "facets": {
+    "format": 1,
+    "regions": [
+      "sweden",
+      "norway",
+      "denmark",
+      "britain-and-ireland",
+      "germany",
+      "north-atlantic",
+      "eastern-europe",
+      "elsewhere",
+      "not-known"
+    ],
+    "subregions": [
+      "",
+      "Uppland",
+      "Gotland",
+      "Södermanland",
+      "Hordaland",
+      "North Jutland",
+      "England",
+      "Germany",
+      "Iceland",
+      "Russia",
+      "Turkey"
+    ],
+    "objects": [
+      "runestones",
+      "sticks",
+      "churches",
+      "graves",
+      "tools",
+      "jewellery",
+      "amulets",
+      "bracteates",
+      "coins",
+      "weapons",
+      "crosses",
+      "other"
+    ],
+    "materials": [
+      "stone",
+      "wood",
+      "bone",
+      "silver",
+      "other-metal",
+      "plaster",
+      "gold",
+      "lead",
+      "other"
+    ],
+    "entries": {
+      "s-1": [
+        0,
+        1,
+        0,
+        0,
+        1
+      ],
+      "s-2": [
+        0,
+        1,
+        0,
+        0,
+        5
+      ],
+      "s-3": [
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "s-4": [
+        0,
+        3,
+        11,
+        0,
+        3
+      ],
+      "s-5": [
+        1,
+        4,
+        1,
+        1,
+        1
+      ],
+      "s-6": [
+        1,
+        4,
+        2,
+        5,
+        2
+      ],
+      "s-7": [
+        2,
+        5,
+        0,
+        0,
+        1
+      ],
+      "s-8": [
+        2,
+        5,
+        7,
+        6,
+        0
+      ],
+      "s-9": [
+        3,
+        6,
+        10,
+        0,
+        1
+      ],
+      "s-10": [
+        4,
+        7,
+        5,
+        3,
+        0
+      ],
+      "s-11": [
+        5,
+        8,
+        3,
+        0,
+        1
+      ],
+      "s-12": [
+        6,
+        9,
+        1,
+        1,
+        1
+      ],
+      "s-13": [
+        6,
+        9,
+        6,
+        4,
+        0
+      ],
+      "s-14": [
+        7,
+        10,
+        0,
+        0,
+        0
+      ],
+      "s-15": [
+        8,
+        0,
+        8,
+        3,
+        4
+      ],
+      "s-16": [
+        0,
+        1,
+        9,
+        4,
+        0
+      ]
+    }
+  },
+  "inscriptions": [
+    {
+      "id": "s-1",
+      "signum": "T 1",
+      "corpus": "viking-age",
+      "findPlace": {
+        "place": "Alpha Hill",
+        "parish": null,
+        "district": null,
+        "municipality": null,
+        "country": "SE",
+        "unknownProvenance": false,
+        "coordinates": null
+      },
+      "objectTypeEn": "Runestone",
+      "titleEn": null,
+      "titleDe": null,
+      "regionLabel": null,
+      "transliteration": "stain",
+      "runeVariant": [
+        "short-twig"
+      ],
+      "attestsCount": 2
+    },
+    {
+      "id": "s-2",
+      "signum": "T 2",
+      "corpus": "viking-age",
+      "findPlace": {
+        "place": "Alpha Hill",
+        "parish": null,
+        "district": null,
+        "municipality": null,
+        "country": "SE",
+        "unknownProvenance": false,
+        "coordinates": null
+      },
+      "objectTypeEn": "Runestone",
+      "titleEn": null,
+      "titleDe": null,
+      "regionLabel": null,
+      "transliteration": "raisti",
+      "runeVariant": [],
+      "attestsCount": 1
+    },
+    {
+      "id": "s-3",
+      "signum": "T 3",
+      "corpus": "gotland-medieval",
+      "findPlace": {
+        "place": "Beta Field",
+        "parish": null,
+        "district": null,
+        "municipality": null,
+        "country": "SE",
+        "unknownProvenance": false,
+        "coordinates": null
+      },
+      "objectTypeEn": "Runestone",
+      "titleEn": null,
+      "titleDe": null,
+      "regionLabel": null,
+      "transliteration": "kirkiu",
+      "runeVariant": [],
+      "attestsCount": 1
+    },
+    {
+      "id": "s-4",
+      "signum": "T 4",
+      "corpus": "medieval",
+      "findPlace": {
+        "place": "Gamma Gate",
+        "parish": null,
+        "district": null,
+        "municipality": null,
+        "country": "SE",
+        "unknownProvenance": false,
+        "coordinates": null
+      },
+      "objectTypeEn": "Wall inscription",
+      "titleEn": null,
+      "titleDe": null,
+      "regionLabel": null,
+      "transliteration": "ave",
+      "runeVariant": [
+        "staveless"
+      ],
+      "attestsCount": 0
+    },
+    {
+      "id": "s-5",
+      "signum": "T 5",
+      "corpus": "medieval",
+      "findPlace": {
+        "place": "Delta Quay",
+        "parish": null,
+        "district": null,
+        "municipality": null,
+        "country": "NO",
+        "unknownProvenance": false,
+        "coordinates": null
+      },
+      "objectTypeEn": "Rune stick",
+      "titleEn": null,
+      "titleDe": null,
+      "regionLabel": null,
+      "transliteration": "mik",
+      "runeVariant": [],
+      "attestsCount": 3
+    },
+    {
+      "id": "s-6",
+      "signum": "T 6",
+      "corpus": "medieval",
+      "findPlace": {
+        "place": "Delta Church",
+        "parish": null,
+        "district": null,
+        "municipality": null,
+        "country": "NO",
+        "unknownProvenance": false,
+        "coordinates": null
+      },
+      "objectTypeEn": "Church wall",
+      "titleEn": null,
+      "titleDe": null,
+      "regionLabel": null,
+      "transliteration": "pater",
+      "runeVariant": [],
+      "attestsCount": 0
+    },
+    {
+      "id": "s-7",
+      "signum": "T 7",
+      "corpus": "viking-age",
+      "findPlace": {
+        "place": "Epsilon Mound",
+        "parish": null,
+        "district": null,
+        "municipality": null,
+        "country": "DK",
+        "unknownProvenance": false,
+        "coordinates": null
+      },
+      "objectTypeEn": "Runestone",
+      "titleEn": null,
+      "titleDe": null,
+      "regionLabel": null,
+      "transliteration": "haraldr",
+      "runeVariant": [],
+      "attestsCount": 1
+    },
+    {
+      "id": "s-8",
+      "signum": "T 8",
+      "corpus": "scandinavia",
+      "findPlace": {
+        "place": "Zeta Bog",
+        "parish": null,
+        "district": null,
+        "municipality": null,
+        "country": "DK",
+        "unknownProvenance": false,
+        "coordinates": null
+      },
+      "objectTypeEn": "Bracteate",
+      "titleEn": null,
+      "titleDe": null,
+      "regionLabel": null,
+      "transliteration": "auja",
+      "runeVariant": [],
+      "attestsCount": 1
+    },
+    {
+      "id": "s-9",
+      "signum": "T 9",
+      "corpus": "old-english",
+      "findPlace": {
+        "place": "Eta Valley",
+        "parish": null,
+        "district": null,
+        "municipality": null,
+        "country": "GB",
+        "unknownProvenance": false,
+        "coordinates": {
+          "lat": 54.99,
+          "lon": -3.41
+        }
+      },
+      "objectTypeEn": "Cross",
+      "titleEn": null,
+      "titleDe": null,
+      "regionLabel": null,
+      "transliteration": "krist",
+      "runeVariant": [],
+      "attestsCount": 0
+    },
+    {
+      "id": "s-10",
+      "signum": "T 10",
+      "corpus": "continental",
+      "findPlace": {
+        "place": "Theta Ford",
+        "parish": null,
+        "district": null,
+        "municipality": null,
+        "country": "DE",
+        "unknownProvenance": false,
+        "coordinates": {
+          "lat": 48,
+          "lon": 8.5
+        }
+      },
+      "objectTypeEn": "Fibula",
+      "titleEn": null,
+      "titleDe": null,
+      "regionLabel": null,
+      "transliteration": "fehu",
+      "runeVariant": [],
+      "attestsCount": 0
+    },
+    {
+      "id": "s-11",
+      "signum": "T 11",
+      "corpus": "medieval",
+      "findPlace": {
+        "place": "Iota Farm",
+        "parish": null,
+        "district": null,
+        "municipality": null,
+        "country": "IS",
+        "unknownProvenance": false,
+        "coordinates": null
+      },
+      "objectTypeEn": "Grave slab",
+      "titleEn": null,
+      "titleDe": null,
+      "regionLabel": null,
+      "transliteration": "her",
+      "runeVariant": [],
+      "attestsCount": 0
+    },
+    {
+      "id": "s-12",
+      "signum": "T 12",
+      "corpus": "viking-age",
+      "findPlace": {
+        "place": "Staraja Ladoga",
+        "parish": null,
+        "district": null,
+        "municipality": null,
+        "country": "RU",
+        "unknownProvenance": false,
+        "coordinates": null
+      },
+      "objectTypeEn": "Rune stick",
+      "titleEn": null,
+      "titleDe": null,
+      "regionLabel": null,
+      "transliteration": "ok",
+      "runeVariant": [],
+      "attestsCount": 0
+    },
+    {
+      "id": "s-13",
+      "signum": "T 13",
+      "corpus": "viking-age",
+      "findPlace": {
+        "place": "Novgorod",
+        "parish": null,
+        "district": null,
+        "municipality": null,
+        "country": "RU",
+        "unknownProvenance": true,
+        "coordinates": null
+      },
+      "objectTypeEn": "Amulet",
+      "titleEn": null,
+      "titleDe": null,
+      "regionLabel": null,
+      "transliteration": "alu",
+      "runeVariant": [],
+      "attestsCount": 0
+    },
+    {
+      "id": "s-14",
+      "signum": "T 14",
+      "corpus": "viking-age",
+      "findPlace": {
+        "place": "Kappa Harbor",
+        "parish": null,
+        "district": null,
+        "municipality": null,
+        "country": "TR",
+        "unknownProvenance": false,
+        "coordinates": null
+      },
+      "objectTypeEn": "Runestone",
+      "titleEn": null,
+      "titleDe": null,
+      "regionLabel": null,
+      "transliteration": "lion",
+      "runeVariant": [],
+      "attestsCount": 0
+    },
+    {
+      "id": "s-15",
+      "signum": "T 15",
+      "corpus": "viking-age",
+      "findPlace": {
+        "place": null,
+        "parish": null,
+        "district": null,
+        "municipality": null,
+        "country": null,
+        "unknownProvenance": true,
+        "coordinates": null
+      },
+      "objectTypeEn": "Coin",
+      "titleEn": null,
+      "titleDe": null,
+      "regionLabel": null,
+      "transliteration": "rex",
+      "runeVariant": [],
+      "attestsCount": 0
+    },
+    {
+      "id": "s-16",
+      "signum": "T 16",
+      "corpus": "scandinavia",
+      "findPlace": {
+        "place": "Lambda Lake",
+        "parish": null,
+        "district": null,
+        "municipality": null,
+        "country": "SE",
+        "unknownProvenance": false,
+        "coordinates": null
+      },
+      "objectTypeEn": "Spearhead",
+      "titleEn": null,
+      "titleDe": null,
+      "regionLabel": null,
+      "transliteration": "gais",
+      "runeVariant": [],
+      "attestsCount": 1
+    }
+  ],
+  "photoIds": [
+    "s-1",
+    "s-5",
+    "s-7",
+    "s-9",
+    "s-12"
+  ],
+  "wordIds": [
+    "s-1",
+    "s-2",
+    "s-7",
+    "s-16"
+  ],
+  "filterCases": [
+    {
+      "name": "all_unfiltered",
+      "age": "all",
+      "regions": [],
+      "objects": [],
+      "materials": [],
+      "runes": [],
+      "more": [],
+      "q": "",
+      "word": null,
+      "expectedIds": [
+        "s-1",
+        "s-2",
+        "s-3",
+        "s-4",
+        "s-5",
+        "s-6",
+        "s-7",
+        "s-8",
+        "s-9",
+        "s-10",
+        "s-11",
+        "s-12",
+        "s-13",
+        "s-14",
+        "s-15",
+        "s-16"
+      ],
+      "expectedCount": 16,
+      "expectedAgeCounts": {
+        "all": 16,
+        "early": 3,
+        "anglo-saxon": 1,
+        "viking": 7,
+        "medieval": 5
+      },
+      "expectedRegionCounts": {
+        "sweden": 5,
+        "norway": 2,
+        "denmark": 2,
+        "britain-and-ireland": 1,
+        "germany": 1,
+        "north-atlantic": 1,
+        "eastern-europe": 2,
+        "elsewhere": 1,
+        "not-known": 1
+      },
+      "expectedObjectCounts": {
+        "runestones": 5,
+        "other": 1,
+        "sticks": 2,
+        "churches": 1,
+        "bracteates": 1,
+        "crosses": 1,
+        "jewellery": 1,
+        "graves": 1,
+        "amulets": 1,
+        "coins": 1,
+        "weapons": 1
+      },
+      "expectedMaterialCounts": {
+        "stone": 8,
+        "wood": 2,
+        "plaster": 1,
+        "gold": 1,
+        "silver": 2,
+        "other-metal": 2
+      },
+      "expectedRunesCounts": {
+        "younger-futhark": 7,
+        "short-twig": 1,
+        "medieval-runes": 5,
+        "staveless": 1,
+        "elder-futhark": 3,
+        "anglo-saxon": 1
+      },
+      "expectedMoreCounts": {
+        "photo": 5,
+        "word": 7,
+        "translation": 8,
+        "lost": 2,
+        "latin": 2
+      }
+    },
+    {
+      "name": "age_viking",
+      "age": "viking",
+      "regions": [],
+      "objects": [],
+      "materials": [],
+      "runes": [],
+      "more": [],
+      "q": "",
+      "word": null,
+      "expectedIds": [
+        "s-1",
+        "s-2",
+        "s-7",
+        "s-12",
+        "s-13",
+        "s-14",
+        "s-15"
+      ],
+      "expectedCount": 7,
+      "expectedAgeCounts": {
+        "all": 16,
+        "early": 3,
+        "anglo-saxon": 1,
+        "viking": 7,
+        "medieval": 5
+      },
+      "expectedRegionCounts": {
+        "sweden": 2,
+        "denmark": 1,
+        "eastern-europe": 2,
+        "elsewhere": 1,
+        "not-known": 1
+      },
+      "expectedObjectCounts": {
+        "runestones": 4,
+        "sticks": 1,
+        "amulets": 1,
+        "coins": 1
+      },
+      "expectedMaterialCounts": {
+        "stone": 4,
+        "wood": 1,
+        "other-metal": 1,
+        "silver": 1
+      },
+      "expectedRunesCounts": {
+        "younger-futhark": 7,
+        "short-twig": 1
+      },
+      "expectedMoreCounts": {
+        "photo": 3,
+        "word": 3,
+        "translation": 4,
+        "lost": 2
+      }
+    },
+    {
+      "name": "age_medieval_combined",
+      "age": "medieval",
+      "regions": [],
+      "objects": [],
+      "materials": [],
+      "runes": [],
+      "more": [],
+      "q": "",
+      "word": null,
+      "expectedIds": [
+        "s-3",
+        "s-4",
+        "s-5",
+        "s-6",
+        "s-11"
+      ],
+      "expectedCount": 5,
+      "expectedAgeCounts": {
+        "all": 16,
+        "early": 3,
+        "anglo-saxon": 1,
+        "viking": 7,
+        "medieval": 5
+      },
+      "expectedRegionCounts": {
+        "sweden": 2,
+        "norway": 2,
+        "north-atlantic": 1
+      },
+      "expectedObjectCounts": {
+        "runestones": 1,
+        "other": 1,
+        "sticks": 1,
+        "churches": 1,
+        "graves": 1
+      },
+      "expectedMaterialCounts": {
+        "stone": 3,
+        "wood": 1,
+        "plaster": 1
+      },
+      "expectedRunesCounts": {
+        "medieval-runes": 5,
+        "staveless": 1
+      },
+      "expectedMoreCounts": {
+        "word": 2,
+        "translation": 3,
+        "latin": 2,
+        "photo": 1
+      }
+    },
+    {
+      "name": "region_sweden",
+      "age": "all",
+      "regions": [
+        "sweden"
+      ],
+      "objects": [],
+      "materials": [],
+      "runes": [],
+      "more": [],
+      "q": "",
+      "word": null,
+      "expectedIds": [
+        "s-1",
+        "s-2",
+        "s-3",
+        "s-4",
+        "s-16"
+      ],
+      "expectedCount": 5,
+      "expectedAgeCounts": {
+        "all": 5,
+        "early": 1,
+        "anglo-saxon": 0,
+        "viking": 2,
+        "medieval": 2
+      },
+      "expectedRegionCounts": {
+        "sweden": 5,
+        "norway": 2,
+        "denmark": 2,
+        "britain-and-ireland": 1,
+        "germany": 1,
+        "north-atlantic": 1,
+        "eastern-europe": 2,
+        "elsewhere": 1,
+        "not-known": 1
+      },
+      "expectedObjectCounts": {
+        "runestones": 3,
+        "other": 1,
+        "weapons": 1
+      },
+      "expectedMaterialCounts": {
+        "stone": 4,
+        "other-metal": 1
+      },
+      "expectedRunesCounts": {
+        "younger-futhark": 2,
+        "short-twig": 1,
+        "medieval-runes": 2,
+        "staveless": 1,
+        "elder-futhark": 1
+      },
+      "expectedMoreCounts": {
+        "photo": 1,
+        "word": 4,
+        "translation": 3,
+        "lost": 1,
+        "latin": 1
+      }
+    },
+    {
+      "name": "region_sweden_uppland",
+      "age": "all",
+      "regions": [
+        "sweden/uppland"
+      ],
+      "objects": [],
+      "materials": [],
+      "runes": [],
+      "more": [],
+      "q": "",
+      "word": null,
+      "expectedIds": [
+        "s-1",
+        "s-2",
+        "s-16"
+      ],
+      "expectedCount": 3,
+      "expectedAgeCounts": {
+        "all": 3,
+        "early": 1,
+        "anglo-saxon": 0,
+        "viking": 2,
+        "medieval": 0
+      },
+      "expectedRegionCounts": {
+        "sweden": 5,
+        "norway": 2,
+        "denmark": 2,
+        "britain-and-ireland": 1,
+        "germany": 1,
+        "north-atlantic": 1,
+        "eastern-europe": 2,
+        "elsewhere": 1,
+        "not-known": 1
+      },
+      "expectedObjectCounts": {
+        "runestones": 2,
+        "weapons": 1
+      },
+      "expectedMaterialCounts": {
+        "stone": 2,
+        "other-metal": 1
+      },
+      "expectedRunesCounts": {
+        "younger-futhark": 2,
+        "short-twig": 1,
+        "elder-futhark": 1
+      },
+      "expectedMoreCounts": {
+        "photo": 1,
+        "word": 3,
+        "translation": 2,
+        "lost": 1
+      }
+    },
+    {
+      "name": "region_multi_or",
+      "age": "all",
+      "regions": [
+        "sweden/uppland",
+        "norway/hordaland"
+      ],
+      "objects": [],
+      "materials": [],
+      "runes": [],
+      "more": [],
+      "q": "",
+      "word": null,
+      "expectedIds": [
+        "s-1",
+        "s-2",
+        "s-5",
+        "s-6",
+        "s-16"
+      ],
+      "expectedCount": 5,
+      "expectedAgeCounts": {
+        "all": 5,
+        "early": 1,
+        "anglo-saxon": 0,
+        "viking": 2,
+        "medieval": 2
+      },
+      "expectedRegionCounts": {
+        "sweden": 5,
+        "norway": 2,
+        "denmark": 2,
+        "britain-and-ireland": 1,
+        "germany": 1,
+        "north-atlantic": 1,
+        "eastern-europe": 2,
+        "elsewhere": 1,
+        "not-known": 1
+      },
+      "expectedObjectCounts": {
+        "runestones": 2,
+        "sticks": 1,
+        "churches": 1,
+        "weapons": 1
+      },
+      "expectedMaterialCounts": {
+        "stone": 2,
+        "wood": 1,
+        "plaster": 1,
+        "other-metal": 1
+      },
+      "expectedRunesCounts": {
+        "younger-futhark": 2,
+        "short-twig": 1,
+        "medieval-runes": 2,
+        "elder-futhark": 1
+      },
+      "expectedMoreCounts": {
+        "photo": 2,
+        "word": 4,
+        "translation": 3,
+        "lost": 1,
+        "latin": 1
+      }
+    },
+    {
+      "name": "region_eastern_europe",
+      "age": "all",
+      "regions": [
+        "eastern-europe"
+      ],
+      "objects": [],
+      "materials": [],
+      "runes": [],
+      "more": [],
+      "q": "",
+      "word": null,
+      "expectedIds": [
+        "s-12",
+        "s-13"
+      ],
+      "expectedCount": 2,
+      "expectedAgeCounts": {
+        "all": 2,
+        "early": 0,
+        "anglo-saxon": 0,
+        "viking": 2,
+        "medieval": 0
+      },
+      "expectedRegionCounts": {
+        "sweden": 5,
+        "norway": 2,
+        "denmark": 2,
+        "britain-and-ireland": 1,
+        "germany": 1,
+        "north-atlantic": 1,
+        "eastern-europe": 2,
+        "elsewhere": 1,
+        "not-known": 1
+      },
+      "expectedObjectCounts": {
+        "sticks": 1,
+        "amulets": 1
+      },
+      "expectedMaterialCounts": {
+        "wood": 1,
+        "other-metal": 1
+      },
+      "expectedRunesCounts": {
+        "younger-futhark": 2
+      },
+      "expectedMoreCounts": {
+        "photo": 1,
+        "translation": 1
+      }
+    },
+    {
+      "name": "object_or",
+      "age": "all",
+      "regions": [],
+      "objects": [
+        "runestones",
+        "sticks"
+      ],
+      "materials": [],
+      "runes": [],
+      "more": [],
+      "q": "",
+      "word": null,
+      "expectedIds": [
+        "s-1",
+        "s-2",
+        "s-3",
+        "s-5",
+        "s-7",
+        "s-12",
+        "s-14"
+      ],
+      "expectedCount": 7,
+      "expectedAgeCounts": {
+        "all": 7,
+        "early": 0,
+        "anglo-saxon": 0,
+        "viking": 5,
+        "medieval": 2
+      },
+      "expectedRegionCounts": {
+        "sweden": 3,
+        "norway": 1,
+        "denmark": 1,
+        "eastern-europe": 1,
+        "elsewhere": 1
+      },
+      "expectedObjectCounts": {
+        "runestones": 5,
+        "other": 1,
+        "sticks": 2,
+        "churches": 1,
+        "bracteates": 1,
+        "crosses": 1,
+        "jewellery": 1,
+        "graves": 1,
+        "amulets": 1,
+        "coins": 1,
+        "weapons": 1
+      },
+      "expectedMaterialCounts": {
+        "stone": 5,
+        "wood": 2
+      },
+      "expectedRunesCounts": {
+        "younger-futhark": 5,
+        "short-twig": 1,
+        "medieval-runes": 2
+      },
+      "expectedMoreCounts": {
+        "photo": 4,
+        "word": 5,
+        "translation": 5,
+        "lost": 1
+      }
+    },
+    {
+      "name": "material_and_object",
+      "age": "all",
+      "regions": [],
+      "objects": [
+        "runestones",
+        "bracteates"
+      ],
+      "materials": [
+        "stone"
+      ],
+      "runes": [],
+      "more": [],
+      "q": "",
+      "word": null,
+      "expectedIds": [
+        "s-1",
+        "s-2",
+        "s-3",
+        "s-7",
+        "s-14"
+      ],
+      "expectedCount": 5,
+      "expectedAgeCounts": {
+        "all": 5,
+        "early": 0,
+        "anglo-saxon": 0,
+        "viking": 4,
+        "medieval": 1
+      },
+      "expectedRegionCounts": {
+        "sweden": 3,
+        "denmark": 1,
+        "elsewhere": 1
+      },
+      "expectedObjectCounts": {
+        "runestones": 5,
+        "other": 1,
+        "crosses": 1,
+        "graves": 1
+      },
+      "expectedMaterialCounts": {
+        "stone": 5,
+        "gold": 1
+      },
+      "expectedRunesCounts": {
+        "younger-futhark": 4,
+        "short-twig": 1,
+        "medieval-runes": 1
+      },
+      "expectedMoreCounts": {
+        "photo": 2,
+        "word": 4,
+        "translation": 3,
+        "lost": 1
+      }
+    },
+    {
+      "name": "runes_short_twig",
+      "age": "all",
+      "regions": [],
+      "objects": [],
+      "materials": [],
+      "runes": [
+        "short-twig"
+      ],
+      "more": [],
+      "q": "",
+      "word": null,
+      "expectedIds": [
+        "s-1"
+      ],
+      "expectedCount": 1,
+      "expectedAgeCounts": {
+        "all": 1,
+        "early": 0,
+        "anglo-saxon": 0,
+        "viking": 1,
+        "medieval": 0
+      },
+      "expectedRegionCounts": {
+        "sweden": 1
+      },
+      "expectedObjectCounts": {
+        "runestones": 1
+      },
+      "expectedMaterialCounts": {
+        "stone": 1
+      },
+      "expectedRunesCounts": {
+        "younger-futhark": 7,
+        "short-twig": 1,
+        "medieval-runes": 5,
+        "staveless": 1,
+        "elder-futhark": 3,
+        "anglo-saxon": 1
+      },
+      "expectedMoreCounts": {
+        "photo": 1,
+        "word": 1,
+        "translation": 1
+      }
+    },
+    {
+      "name": "runes_elder_or_anglo",
+      "age": "all",
+      "regions": [],
+      "objects": [],
+      "materials": [],
+      "runes": [
+        "elder-futhark",
+        "anglo-saxon"
+      ],
+      "more": [],
+      "q": "",
+      "word": null,
+      "expectedIds": [
+        "s-8",
+        "s-9",
+        "s-10",
+        "s-16"
+      ],
+      "expectedCount": 4,
+      "expectedAgeCounts": {
+        "all": 4,
+        "early": 3,
+        "anglo-saxon": 1,
+        "viking": 0,
+        "medieval": 0
+      },
+      "expectedRegionCounts": {
+        "denmark": 1,
+        "britain-and-ireland": 1,
+        "germany": 1,
+        "sweden": 1
+      },
+      "expectedObjectCounts": {
+        "bracteates": 1,
+        "crosses": 1,
+        "jewellery": 1,
+        "weapons": 1
+      },
+      "expectedMaterialCounts": {
+        "gold": 1,
+        "stone": 1,
+        "silver": 1,
+        "other-metal": 1
+      },
+      "expectedRunesCounts": {
+        "younger-futhark": 7,
+        "short-twig": 1,
+        "medieval-runes": 5,
+        "staveless": 1,
+        "elder-futhark": 3,
+        "anglo-saxon": 1
+      },
+      "expectedMoreCounts": {
+        "word": 2,
+        "photo": 1,
+        "translation": 1
+      }
+    },
+    {
+      "name": "more_conjunctive_translation_lost",
+      "age": "all",
+      "regions": [],
+      "objects": [],
+      "materials": [],
+      "runes": [],
+      "more": [
+        "translation",
+        "lost"
+      ],
+      "q": "",
+      "word": null,
+      "expectedIds": [
+        "s-2"
+      ],
+      "expectedCount": 1,
+      "expectedAgeCounts": {
+        "all": 1,
+        "early": 0,
+        "anglo-saxon": 0,
+        "viking": 1,
+        "medieval": 0
+      },
+      "expectedRegionCounts": {
+        "sweden": 1
+      },
+      "expectedObjectCounts": {
+        "runestones": 1
+      },
+      "expectedMaterialCounts": {
+        "stone": 1
+      },
+      "expectedRunesCounts": {
+        "younger-futhark": 1
+      },
+      "expectedMoreCounts": {
+        "word": 1,
+        "translation": 1,
+        "lost": 1
+      }
+    },
+    {
+      "name": "more_photo_and_word",
+      "age": "all",
+      "regions": [],
+      "objects": [],
+      "materials": [],
+      "runes": [],
+      "more": [
+        "photo",
+        "word"
+      ],
+      "q": "",
+      "word": null,
+      "expectedIds": [
+        "s-1",
+        "s-5",
+        "s-7"
+      ],
+      "expectedCount": 3,
+      "expectedAgeCounts": {
+        "all": 3,
+        "early": 0,
+        "anglo-saxon": 0,
+        "viking": 2,
+        "medieval": 1
+      },
+      "expectedRegionCounts": {
+        "sweden": 1,
+        "norway": 1,
+        "denmark": 1
+      },
+      "expectedObjectCounts": {
+        "runestones": 2,
+        "sticks": 1
+      },
+      "expectedMaterialCounts": {
+        "stone": 2,
+        "wood": 1
+      },
+      "expectedRunesCounts": {
+        "younger-futhark": 2,
+        "short-twig": 1,
+        "medieval-runes": 1
+      },
+      "expectedMoreCounts": {
+        "photo": 3,
+        "word": 3,
+        "translation": 3
+      }
+    },
+    {
+      "name": "more_latin_translation",
+      "age": "all",
+      "regions": [],
+      "objects": [],
+      "materials": [],
+      "runes": [],
+      "more": [
+        "latin",
+        "translation"
+      ],
+      "q": "",
+      "word": null,
+      "expectedIds": [
+        "s-4"
+      ],
+      "expectedCount": 1,
+      "expectedAgeCounts": {
+        "all": 1,
+        "early": 0,
+        "anglo-saxon": 0,
+        "viking": 0,
+        "medieval": 1
+      },
+      "expectedRegionCounts": {
+        "sweden": 1
+      },
+      "expectedObjectCounts": {
+        "other": 1
+      },
+      "expectedMaterialCounts": {
+        "stone": 1
+      },
+      "expectedRunesCounts": {
+        "staveless": 1,
+        "medieval-runes": 1
+      },
+      "expectedMoreCounts": {
+        "translation": 1,
+        "latin": 1
+      }
+    },
+    {
+      "name": "search_ladoga",
+      "age": "all",
+      "regions": [],
+      "objects": [],
+      "materials": [],
+      "runes": [],
+      "more": [],
+      "q": "ladoga",
+      "word": null,
+      "expectedIds": [
+        "s-12"
+      ],
+      "expectedCount": 1,
+      "expectedAgeCounts": {
+        "all": 1,
+        "early": 0,
+        "anglo-saxon": 0,
+        "viking": 1,
+        "medieval": 0
+      },
+      "expectedRegionCounts": {
+        "eastern-europe": 1
+      },
+      "expectedObjectCounts": {
+        "sticks": 1
+      },
+      "expectedMaterialCounts": {
+        "wood": 1
+      },
+      "expectedRunesCounts": {
+        "younger-futhark": 1
+      },
+      "expectedMoreCounts": {
+        "photo": 1,
+        "translation": 1
+      }
+    },
+    {
+      "name": "word_filter_with_region",
+      "age": "all",
+      "regions": [
+        "sweden",
+        "denmark"
+      ],
+      "objects": [],
+      "materials": [],
+      "runes": [],
+      "more": [],
+      "q": "",
+      "word": "non/steinn-1",
+      "expectedIds": [
+        "s-1",
+        "s-2",
+        "s-7",
+        "s-16"
+      ],
+      "expectedCount": 4,
+      "expectedAgeCounts": {
+        "all": 4,
+        "early": 1,
+        "anglo-saxon": 0,
+        "viking": 3,
+        "medieval": 0
+      },
+      "expectedRegionCounts": {
+        "sweden": 3,
+        "denmark": 1
+      },
+      "expectedObjectCounts": {
+        "runestones": 3,
+        "weapons": 1
+      },
+      "expectedMaterialCounts": {
+        "stone": 3,
+        "other-metal": 1
+      },
+      "expectedRunesCounts": {
+        "younger-futhark": 3,
+        "short-twig": 1,
+        "elder-futhark": 1
+      },
+      "expectedMoreCounts": {
+        "photo": 2,
+        "word": 4,
+        "translation": 3,
+        "lost": 1
+      }
+    },
+    {
+      "name": "zero_matches",
+      "age": "all",
+      "regions": [
+        "eastern-europe"
+      ],
+      "objects": [
+        "runestones"
+      ],
+      "materials": [
+        "gold"
+      ],
+      "runes": [],
+      "more": [],
+      "q": "",
+      "word": null,
+      "expectedIds": [],
+      "expectedCount": 0,
+      "expectedAgeCounts": {
+        "all": 0,
+        "early": 0,
+        "anglo-saxon": 0,
+        "viking": 0,
+        "medieval": 0
+      },
+      "expectedRegionCounts": {},
+      "expectedObjectCounts": {},
+      "expectedMaterialCounts": {},
+      "expectedRunesCounts": {},
+      "expectedMoreCounts": {}
+    }
+  ]
+}

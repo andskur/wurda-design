@@ -11,6 +11,7 @@ let package = Package(
     products: [
         .library(name: "WurdaDesign", targets: ["WurdaDesign"]),
         .library(name: "WurdaDesignUI", targets: ["WurdaDesignUI"]),
+        .library(name: "WurdaMapUI", targets: ["WurdaMapUI"]),
         .executable(name: "WurdaDesignGallery", targets: ["WurdaDesignGallery"]),
     ],
     dependencies: [
@@ -28,6 +29,11 @@ let package = Package(
             name: "WurdaDesignUI",
             dependencies: ["WurdaDesign"],
             path: "Sources/WurdaDesignUI"
+        ),
+        .target(
+            name: "WurdaMapUI",
+            dependencies: ["WurdaDesign"],
+            path: "Sources/WurdaMapUI"
         ),
         .executableTarget(
             name: "WurdaDesignGallery",
@@ -48,6 +54,17 @@ let package = Package(
             ],
             path: "Tests/WurdaDesignUITests",
             exclude: ["__Snapshots__"]
+        ),
+        .testTarget(
+            name: "WurdaMapUITests",
+            dependencies: [
+                "WurdaDesign",
+                "WurdaMapUI",
+            ],
+            path: "Tests/WurdaMapUITests",
+            resources: [
+                .process("Fixtures"),
+            ]
         ),
     ]
 )
