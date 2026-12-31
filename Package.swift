@@ -62,8 +62,11 @@ let package = Package(
                 "WurdaMapUI",
             ],
             path: "Tests/WurdaMapUITests",
+            exclude: [
+                "Fixtures/generate-golden.mjs",
+            ],
             resources: [
-                .process("Fixtures"),
+                .process("Fixtures/web-parity-golden.json"),
             ]
         ),
     ]

@@ -147,6 +147,36 @@ final class RealCorpusVerificationTests: XCTestCase {
         let panMs = (CFAbsoluteTimeGetCurrent() - tPanStart) * 1000.0 / 20.0
         print(String(format: "PERF cached-pan-frame avg of 20 (6,422 mapped finds): %.2f ms", panMs))
 
+        // Measure iPad 1024x1366 canvas with async base-layer rebuild enabled (no main-thread stall past margin)
+        let ipadCtx = CGContext(
+            data: nil, width: 2048, height: 2732, bitsPerComponent: 8, bytesPerRow: 0,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
+        )!
+        ipadCtx.translateBy(x: 0, y: 2732)
+        ipadCtx.scaleBy(x: 2, y: -2)
+        let ipadCache = MapBaseLayerCache()
+        let ipadCam = MapProjection.fitBoundsToCamera(bounds: MapProjection.defaultNordicBounds, width: 1024, height: 1366)
+        MapCanvasRenderer.render(
+            in: ipadCtx, width: 1024, height: 1366, scale: 2,
+            geometry: geometry, spots: spots, camera: ipadCam, palette: palette,
+            selectedSpotKey: nil, highlightedSpotKey: nil, hoveredSpotKey: nil,
+            excludedRects: [], isMini: false, baseCache: ipadCache, preferAsyncCacheRebuild: true
+        )
+        let tIpadPan = CFAbsoluteTimeGetCurrent()
+        // Pan 500 pt past the adaptive margin in 10 steps; async cache rebuild must keep main thread fast.
+        for i in 1...10 {
+            let stepCam = MapCamera(cx: ipadCam.cx + Double(i) * 120.0 / ipadCam.zoom, cy: ipadCam.cy, zoom: ipadCam.zoom)
+            MapCanvasRenderer.render(
+                in: ipadCtx, width: 1024, height: 1366, scale: 2,
+                geometry: geometry, spots: spots, camera: stepCam, palette: palette,
+                selectedSpotKey: nil, highlightedSpotKey: nil, hoveredSpotKey: nil,
+                excludedRects: [], isMini: false, baseCache: ipadCache, preferAsyncCacheRebuild: true
+            )
+        }
+        let ipadPanMs = (CFAbsoluteTimeGetCurrent() - tIpadPan) * 1000.0 / 10.0
+        print(String(format: "PERF ipad-1024x1366 async-pan-frame avg of 10 (past margin): %.2f ms", ipadPanMs))
+
         // 2) Verify exact per-app counts from prompt table
         func verifyCount(_ label: String, corpusFilter: (MapInscriptionInput) -> Bool, expectedTotal: Int, expectedMapped: Int) {
             let subset = inputs.filter(corpusFilter)

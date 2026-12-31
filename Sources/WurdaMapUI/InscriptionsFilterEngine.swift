@@ -289,13 +289,14 @@ public enum InscriptionsFilterEngine {
         "TR": "elsewhere", "IT": "elsewhere",
     ]
 
+    private static let enLocale = Locale(identifier: "en_US")
+
     private static let countryNames: [String: String] = [
-        "SE": "Sweden", "NO": "Norway", "DK": "Denmark",
-        "GB": "United Kingdom", "IE": "Ireland", "IM": "Isle of Man",
-        "DE": "Germany", "NL": "Netherlands", "FR": "France",
-        "GL": "Greenland", "IS": "Iceland", "FO": "Faroe Islands",
-        "RU": "Russia", "UA": "Ukraine", "LV": "Latvia", "PL": "Poland", "FI": "Finland",
-        "TR": "Turkey", "IT": "Italy",
+        "BY": "Belarus", "DE": "Germany", "DK": "Denmark", "EE": "Estonia",
+        "FI": "Finland", "FO": "Faroe Islands", "FR": "France", "GB": "United Kingdom",
+        "GL": "Greenland", "IE": "Ireland", "IM": "Isle of Man", "IS": "Iceland",
+        "IT": "Italy", "LV": "Latvia", "NL": "Netherlands", "NO": "Norway",
+        "PL": "Poland", "RU": "Russia", "SE": "Sweden", "TR": "Turkey", "UA": "Ukraine",
     ]
 
     public static func slugifySubregion(_ name: String) -> String {
@@ -355,14 +356,18 @@ public enum InscriptionsFilterEngine {
             var moreMask = 0
 
             if let facets, let entry = facets.entries[ins.id], entry.count >= 5 {
-                region = entry[0] < facets.regions.count ? facets.regions[entry[0]] : "not-known"
-                if entry[1] < facets.subregions.count {
-                    subregionName = facets.subregions[entry[1]]
-                    let slug = subSlugs[entry[1]]
+                let rIdx = entry[0]
+                let sIdx = entry[1]
+                let oIdx = entry[2]
+                let mIdx = entry[3]
+                region = (rIdx >= 0 && rIdx < facets.regions.count) ? facets.regions[rIdx] : "not-known"
+                if sIdx >= 0 && sIdx < facets.subregions.count {
+                    subregionName = facets.subregions[sIdx]
+                    let slug = subSlugs[sIdx]
                     subregionKey = slug.isEmpty ? "" : "\(region)/\(slug)"
                 }
-                object = entry[2] < facets.objects.count ? facets.objects[entry[2]] : "other"
-                material = entry[3] < facets.materials.count ? facets.materials[entry[3]] : "other"
+                object = (oIdx >= 0 && oIdx < facets.objects.count) ? facets.objects[oIdx] : "other"
+                material = (mIdx >= 0 && mIdx < facets.materials.count) ? facets.materials[mIdx] : "other"
                 let flags = entry[4]
                 if (flags & InscriptionsFacetsFile.flagTranslation) != 0 { moreMask |= moreBitTranslation }
                 if (flags & InscriptionsFacetsFile.flagLatin) != 0 { moreMask |= moreBitLatin }
@@ -454,7 +459,7 @@ public enum InscriptionsFilterEngine {
         agePredicate: ((MapInscriptionInput) -> Bool)? = nil
     ) -> InscriptionsFilterResult {
         let qNorm = state.query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        let hasWord = state.word != nil
+        let hasWord = !(state.word ?? "").isEmpty
         let regionSet = state.regions.isEmpty ? nil : Set(state.regions)
         let objectSet = state.objects.isEmpty ? nil : Set(state.objects)
         let materialSet = state.materials.isEmpty ? nil : Set(state.materials)
@@ -556,7 +561,7 @@ public enum InscriptionsFilterEngine {
         for (main, list) in subregionsByMain {
             subregionsByMain[main] = list.sorted { a, b in
                 if a.count != b.count { return a.count > b.count }
-                return a.label.localizedStandardCompare(b.label) == .orderedAscending
+                return a.label.compare(b.label, options: [], locale: enLocale) == .orderedAscending
             }
         }
 
@@ -607,6 +612,26 @@ public enum InscriptionsFilterEngine {
                 guard let bit = moreSlugToBit[choice.id] else { return false }
                 return (union & bit) != 0
             }
+        }
+    }
+
+    /// Sort choices matching `wurda-web/src/components/InscriptionsFilterRow.tsx`:
+    /// Object and Material place `"other"` last, then sort by count descending, then label ascending.
+    public static func sortedChoices(
+        for group: MapFacetGroup,
+        choices: [MapFacetChoice],
+        counts: InscriptionsFacetCounts
+    ) -> [MapFacetChoice] {
+        guard group == .object || group == .material else { return choices }
+        let table = group == .object ? counts.object : counts.material
+        return choices.sorted { a, b in
+            let aOther = a.id == "other" ? 1 : 0
+            let bOther = b.id == "other" ? 1 : 0
+            if aOther != bOther { return aOther < bOther }
+            let aCount = table[a.id] ?? 0
+            let bCount = table[b.id] ?? 0
+            if aCount != bCount { return aCount > bCount }
+            return a.label.compare(b.label, options: [], locale: enLocale) == .orderedAscending
         }
     }
 

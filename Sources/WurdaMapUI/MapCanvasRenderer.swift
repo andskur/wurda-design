@@ -3,21 +3,43 @@ import CoreText
 import Foundation
 import WurdaDesign
 
-/// Cached offscreen base-layer image so panning blits pixels
-/// instead of re-rasterizing all coastline rings.
-public final class MapBaseLayerCache {
-    public private(set) var image: CGImage?
-    private var width: Double = 0
-    private var height: Double = 0
-    private var margin: Double = 0
-    private var scale: CGFloat = 1
-    private var cx: Double = 0
-    private var cy: Double = 0
-    private var zoom: Double = 0
-    private var palette: WurdaMapPalette?
-    private weak var geometryRef: MapOutlineGeometry?
+/// Cached offscreen base-layer image so panning blits pixels instead of re-rasterizing coastline rings.
+/// Rebuilds happen off the main thread while continuing to draw the previous image transformed to the
+/// current camera so panning never stalls on iPhone or iPad.
+public final class MapBaseLayerCache: @unchecked Sendable {
+    private let lock = NSLock()
+    private let queue = DispatchQueue(label: "net.wurda.map.base-layer-cache", qos: .userInitiated)
+
+    private struct Snapshot {
+        let image: CGImage
+        let width: Double
+        let height: Double
+        let margin: Double
+        let scale: CGFloat
+        let cx: Double
+        let cy: Double
+        let zoom: Double
+        let palette: WurdaMapPalette
+        let geometry: MapOutlineGeometry
+    }
+
+    private var snapshot: Snapshot?
+    private var generation: UInt64 = 0
+    private var isBuilding = false
+    private var pendingRebuild: (@Sendable () -> Void)?
 
     public init() {}
+
+    public var image: CGImage? {
+        lock.lock()
+        defer { lock.unlock() }
+        return snapshot?.image
+    }
+
+    public static func adaptiveMargin(width: Double, height: Double, isMini: Bool) -> Double {
+        if isMini { return 0 }
+        return max(200.0, min(420.0, max(width, height) * 0.35))
+    }
 
     public func imageFor(
         geometry: MapOutlineGeometry,
@@ -27,45 +49,148 @@ public final class MapBaseLayerCache {
         scale: CGFloat,
         palette: WurdaMapPalette,
         margin: Double,
-        allowStaleZoom: Bool
+        allowStaleZoom: Bool,
+        preferAsync: Bool = false,
+        onReady: (@Sendable () -> Void)? = nil
     ) -> (image: CGImage, drawRect: CGRect)? {
-        let zoomMatches = abs(self.zoom - camera.zoom) <= 1e-7
-        let panFits = self.image != nil
-            && abs((self.cx - camera.cx) * camera.zoom) <= margin
-            && abs((self.cy - camera.cy) * camera.zoom) <= margin
+        lock.lock()
+        let current = snapshot
+        let currentGen = generation
+        lock.unlock()
 
-        let canReuseExact = self.image != nil
-            && self.geometryRef === geometry
-            && self.width == width
-            && self.height == height
-            && self.margin == margin
-            && self.scale == scale
-            && self.palette == palette
-            && zoomMatches
-            && panFits
+        if let s = current {
+            let zoomMatches = abs(s.zoom - camera.zoom) <= 1e-7
+            let panFits = abs((s.cx - camera.cx) * camera.zoom) <= s.margin
+                && abs((s.cy - camera.cy) * camera.zoom) <= s.margin
+            let exact = s.geometry === geometry
+                && s.width == width
+                && s.height == height
+                && s.margin == margin
+                && s.scale == scale
+                && s.palette == palette
+                && zoomMatches
+                && panFits
+            if exact {
+                let cacheW = s.width + s.margin * 2.0
+                let cacheH = s.height + s.margin * 2.0
+                let dx = (s.cx - camera.cx) * camera.zoom
+                let dy = (s.cy - camera.cy) * camera.zoom
+                return (s.image, CGRect(x: dx - s.margin, y: dy - s.margin, width: cacheW, height: cacheH))
+            }
 
-        if canReuseExact, let img = self.image {
-            let cacheW = width + margin * 2.0
-            let cacheH = height + margin * 2.0
-            let dx = (self.cx - camera.cx) * camera.zoom
-            let dy = (self.cy - camera.cy) * camera.zoom
-            return (img, CGRect(x: dx - margin, y: dy - margin, width: cacheW, height: cacheH))
+            // If we have a valid previous snapshot of the same geometry & palette and either
+            // zooming is active or async rebuild is enabled, keep drawing it transformed and
+            // rebuild the crisp tile off the main thread.
+            if (allowStaleZoom || preferAsync),
+               s.geometry === geometry,
+               s.palette == palette,
+               s.zoom > 0 {
+                if !allowStaleZoom {
+                    scheduleAsyncBuild(
+                        generation: currentGen,
+                        geometry: geometry,
+                        camera: camera,
+                        width: width,
+                        height: height,
+                        scale: scale,
+                        palette: palette,
+                        margin: margin,
+                        onReady: onReady
+                    )
+                }
+                let ratio = camera.zoom / s.zoom
+                let cacheW = (s.width + s.margin * 2.0) * ratio
+                let cacheH = (s.height + s.margin * 2.0) * ratio
+                let originX = width / 2.0 + (s.cx - camera.cx) * camera.zoom - cacheW / 2.0
+                let originY = height / 2.0 + (s.cy - camera.cy) * camera.zoom - cacheH / 2.0
+                return (s.image, CGRect(x: originX, y: originY, width: cacheW, height: cacheH))
+            }
         }
 
-        // During live pinch/scroll gestures, transform the existing rasterized layer to stay 60/120 fps.
-        if allowStaleZoom,
-           let img = self.image,
-           self.geometryRef === geometry,
-           self.palette == palette,
-           self.zoom > 0 {
-            let ratio = camera.zoom / self.zoom
-            let cacheW = (self.width + self.margin * 2.0) * ratio
-            let cacheH = (self.height + self.margin * 2.0) * ratio
-            let originX = width / 2.0 + (self.cx - camera.cx) * camera.zoom - cacheW / 2.0
-            let originY = height / 2.0 + (self.cy - camera.cy) * camera.zoom - cacheH / 2.0
-            return (img, CGRect(x: originX, y: originY, width: cacheW, height: cacheH))
+        // First render (no snapshot yet) or synchronous path (tests/mini maps): build immediately.
+        guard let built = Self.rasterize(
+            geometry: geometry,
+            camera: camera,
+            width: width,
+            height: height,
+            scale: scale,
+            palette: palette,
+            margin: margin
+        ) else {
+            return nil
+        }
+        lock.lock()
+        if generation == currentGen {
+            snapshot = built
+        }
+        lock.unlock()
+        return (built.image, CGRect(x: -margin, y: -margin, width: width + margin * 2.0, height: height + margin * 2.0))
+    }
+
+    private func scheduleAsyncBuild(
+        generation reqGen: UInt64,
+        geometry: MapOutlineGeometry,
+        camera: MapCamera,
+        width: Double,
+        height: Double,
+        scale: CGFloat,
+        palette: WurdaMapPalette,
+        margin: Double,
+        onReady: (@Sendable () -> Void)?
+    ) {
+        let work: @Sendable () -> Void = { [weak self] in
+            guard let self else { return }
+            let built = Self.rasterize(
+                geometry: geometry,
+                camera: camera,
+                width: width,
+                height: height,
+                scale: scale,
+                palette: palette,
+                margin: margin
+            )
+            var nextWork: (@Sendable () -> Void)?
+            var notify = false
+            self.lock.lock()
+            if let built, self.generation == reqGen {
+                self.snapshot = built
+                notify = true
+            }
+            if let queued = self.pendingRebuild {
+                self.pendingRebuild = nil
+                nextWork = queued
+            } else {
+                self.isBuilding = false
+            }
+            self.lock.unlock()
+            if notify {
+                onReady?()
+            }
+            if let nextWork {
+                self.queue.async(execute: nextWork)
+            }
         }
 
+        lock.lock()
+        if isBuilding {
+            pendingRebuild = work
+            lock.unlock()
+            return
+        }
+        isBuilding = true
+        lock.unlock()
+        queue.async(execute: work)
+    }
+
+    private static func rasterize(
+        geometry: MapOutlineGeometry,
+        camera: MapCamera,
+        width: Double,
+        height: Double,
+        scale: CGFloat,
+        palette: WurdaMapPalette,
+        margin: Double
+    ) -> Snapshot? {
         let cacheW = width + margin * 2.0
         let cacheH = height + margin * 2.0
         let pxW = max(1, Int((cacheW * Double(scale)).rounded()))
@@ -82,7 +207,6 @@ public final class MapBaseLayerCache {
             return nil
         }
 
-        // Flip into top-left origin matching MapProjection (north is negative Y).
         ctx.translateBy(x: 0, y: CGFloat(pxH))
         ctx.scaleBy(x: scale, y: -scale)
 
@@ -110,23 +234,26 @@ public final class MapBaseLayerCache {
         ctx.restoreGState()
 
         guard let img = ctx.makeImage() else { return nil }
-        self.image = img
-        self.width = width
-        self.height = height
-        self.margin = margin
-        self.scale = scale
-        self.cx = camera.cx
-        self.cy = camera.cy
-        self.zoom = camera.zoom
-        self.palette = palette
-        self.geometryRef = geometry
-        return (img, CGRect(x: -margin, y: -margin, width: cacheW, height: cacheH))
+        return Snapshot(
+            image: img,
+            width: width,
+            height: height,
+            margin: margin,
+            scale: scale,
+            cx: camera.cx,
+            cy: camera.cy,
+            zoom: camera.zoom,
+            palette: palette,
+            geometry: geometry
+        )
     }
 
     public func invalidate() {
-        image = nil
-        geometryRef = nil
-        palette = nil
+        lock.lock()
+        generation &+= 1
+        snapshot = nil
+        pendingRebuild = nil
+        lock.unlock()
     }
 }
 
@@ -148,7 +275,9 @@ public enum MapCanvasRenderer {
         excludedRects: [CGRect],
         isMini: Bool,
         baseCache: MapBaseLayerCache?,
-        allowStaleZoom: Bool = false
+        allowStaleZoom: Bool = false,
+        preferAsyncCacheRebuild: Bool = false,
+        onCacheReady: (@Sendable () -> Void)? = nil
     ) {
         guard width > 0, height > 0 else { return }
         ctx.saveGState()
@@ -159,7 +288,7 @@ public enum MapCanvasRenderer {
 
         // Cached land / coast / lakes
         if let baseCache {
-            let margin: Double = isMini ? 0 : 200
+            let margin = MapBaseLayerCache.adaptiveMargin(width: width, height: height, isMini: isMini)
             if let layer = baseCache.imageFor(
                 geometry: geometry,
                 camera: camera,
@@ -168,7 +297,9 @@ public enum MapCanvasRenderer {
                 scale: scale,
                 palette: palette,
                 margin: margin,
-                allowStaleZoom: allowStaleZoom
+                allowStaleZoom: allowStaleZoom,
+                preferAsync: preferAsyncCacheRebuild,
+                onReady: onCacheReady
             ) {
                 ctx.saveGState()
                 ctx.translateBy(x: layer.drawRect.minX, y: layer.drawRect.maxY)

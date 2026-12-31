@@ -6,8 +6,9 @@ import WurdaDesign
 ///
 /// - Automatically hides any group with only one possible choice in the app.
 /// - Omits "With photo" under More by default because it remains in the top chip row.
-/// - Shows a second level under Region (Swedish provinces, Norwegian counties, Danish regions, countries).
-/// - Greys out and disables choices with 0 remaining matches unless already selected.
+/// - Sorts Object and Material choices with "Other" last, then by count descending, then label ascending.
+/// - Allows expanding a region's subregions without selecting the parent region.
+/// - Uses `WurdaLayout.minTouchTarget` (44 pt) and `WurdaTypography` for Dynamic Type.
 public struct WurdaMapFilterView: View {
     @Binding public var filters: InscriptionsFilterState
     public let prepared: [PreparedMapInscription]
@@ -19,6 +20,7 @@ public struct WurdaMapFilterView: View {
 
     @Environment(\.wurdaAccent) private var wurdaAccent
     @Environment(\.dismiss) private var dismiss
+    @State private var expandedRegions: Set<String> = []
 
     public init(
         filters: Binding<InscriptionsFilterState>,
@@ -55,33 +57,33 @@ public struct WurdaMapFilterView: View {
         VStack(spacing: 0) {
             HStack {
                 Text("Filters")
-                    .font(.system(size: 19, weight: .bold))
+                    .font(WurdaTypography.heading)
                     .foregroundStyle(WurdaColor.textPrimary)
                 Spacer()
                 Button(WurdaMapCopy.clearAll) {
                     filters.clearFacets(keepingPhoto: hidePhotoInMore)
                 }
-                .font(.system(size: 15, weight: .semibold))
+                .font(WurdaTypography.body)
                 .foregroundStyle(hasAnySelectedFacet ? wurdaAccent.accent : WurdaColor.textMuted)
                 .disabled(!hasAnySelectedFacet)
-                .frame(minHeight: 44)
+                .frame(minHeight: WurdaLayout.minTouchTarget)
                 .buttonStyle(.plain)
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 10)
-            .padding(.bottom, 6)
+            .padding(.horizontal, WurdaSpace.s4)
+            .padding(.top, WurdaSpace.s2)
+            .padding(.bottom, WurdaSpace.s1)
 
             Divider()
                 .background(WurdaColor.border)
 
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: WurdaSpace.s5) {
                     ForEach(visibleGroups, id: \.self) { group in
                         sectionView(for: group)
                     }
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 14)
+                .padding(.horizontal, WurdaSpace.s4)
+                .padding(.vertical, WurdaSpace.s3)
             }
 
             if showApplyButton {
@@ -95,16 +97,16 @@ public struct WurdaMapFilterView: View {
                     }
                 } label: {
                     Text(WurdaMapCopy.showFindsButton(resultCount))
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(WurdaTypography.body)
                         .foregroundStyle(wurdaAccent.onAccent)
-                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .frame(maxWidth: .infinity, minHeight: max(48, WurdaLayout.minTouchTarget))
                         .background(wurdaAccent.accent)
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: WurdaRadius.card, style: .continuous))
                 }
                 .buttonStyle(.plain)
-                .padding(.horizontal, 16)
-                .padding(.top, 12)
-                .padding(.bottom, 16)
+                .padding(.horizontal, WurdaSpace.s4)
+                .padding(.top, WurdaSpace.s3)
+                .padding(.bottom, WurdaSpace.s4)
             }
         }
         .background(WurdaColor.bgPage)
@@ -112,23 +114,28 @@ public struct WurdaMapFilterView: View {
 
     @ViewBuilder
     private func sectionView(for group: MapFacetGroup) -> some View {
-        let choices = InscriptionsFilterEngine.availableChoices(
+        let baseChoices = InscriptionsFilterEngine.availableChoices(
             in: prepared,
             group: group,
             hidePhotoInMore: hidePhotoInMore
         )
+        let choices = InscriptionsFilterEngine.sortedChoices(
+            for: group,
+            choices: baseChoices,
+            counts: counts
+        )
         let selected = Set(filters.selectedValues(for: group))
 
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: WurdaSpace.s2) {
             Text(group.title)
-                .font(.system(size: 14, weight: .semibold))
+                .font(WurdaTypography.sectionHeading)
                 .foregroundStyle(WurdaColor.textPrimary)
                 .accessibilityAddTraits(.isHeader)
 
             if group == .region {
                 regionChoicesView(choices: choices, selected: selected)
             } else {
-                WrappingChipFlow(horizontalSpacing: 7, verticalSpacing: 8) {
+                WrappingChipFlow(horizontalSpacing: WurdaSpace.s2, verticalSpacing: WurdaSpace.s2) {
                     ForEach(choices) { choice in
                         let count = countFor(group: group, id: choice.id)
                         let isSelected = selected.contains(choice.id)
@@ -149,35 +156,51 @@ public struct WurdaMapFilterView: View {
 
     @ViewBuilder
     private func regionChoicesView(choices: [MapFacetChoice], selected: Set<String>) -> some View {
-        let expandedMains = choices.filter { main in
-            selected.contains(main.id) || selected.contains(where: { $0.hasPrefix("\(main.id)/") })
-        }
-
-        VStack(alignment: .leading, spacing: 10) {
-            WrappingChipFlow(horizontalSpacing: 7, verticalSpacing: 8) {
-                ForEach(choices) { choice in
-                    let count = counts.region[choice.id] ?? 0
-                    let isDirectSelected = selected.contains(choice.id)
-                    let hasChildSelected = selected.contains(where: { $0.hasPrefix("\(choice.id)/") })
-                    FilterPillButton(
-                        label: choice.label,
-                        count: count,
-                        isSelected: isDirectSelected || hasChildSelected,
-                        isIndented: false,
-                        accent: wurdaAccent
-                    ) {
-                        filters.toggle(.region, value: choice.id)
-                    }
+        VStack(alignment: .leading, spacing: WurdaSpace.s2) {
+            ForEach(choices) { choice in
+                let count = counts.region[choice.id] ?? 0
+                let isDirectSelected = selected.contains(choice.id)
+                let subs = (counts.subregionsByMain[choice.id] ?? []).filter {
+                    $0.count > 0 || selected.contains($0.key)
                 }
-            }
+                let hasChildSelected = subs.contains { selected.contains($0.key) }
+                let isExpanded = expandedRegions.contains(choice.id) || isDirectSelected || hasChildSelected
 
-            ForEach(expandedMains) { main in
-                if let subs = counts.subregionsByMain[main.id], !subs.isEmpty {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(main.label)
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(WurdaColor.textSecondary)
-                        WrappingChipFlow(horizontalSpacing: 6, verticalSpacing: 7) {
+                VStack(alignment: .leading, spacing: WurdaSpace.s2) {
+                    HStack(spacing: WurdaSpace.s1) {
+                        FilterPillButton(
+                            label: choice.label,
+                            count: count,
+                            isSelected: isDirectSelected || hasChildSelected,
+                            isIndented: false,
+                            accent: wurdaAccent
+                        ) {
+                            filters.toggle(.region, value: choice.id)
+                        }
+
+                        if !subs.isEmpty {
+                            Button {
+                                if expandedRegions.contains(choice.id) {
+                                    expandedRegions.remove(choice.id)
+                                } else {
+                                    expandedRegions.insert(choice.id)
+                                }
+                            } label: {
+                                Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+                                    .font(WurdaTypography.small)
+                                    .foregroundStyle(WurdaColor.textSecondary)
+                                    .frame(width: WurdaLayout.minTouchTarget, height: WurdaLayout.minTouchTarget)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Parts of \(choice.label)")
+                            .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
+                        }
+                        Spacer(minLength: 0)
+                    }
+
+                    if isExpanded && !subs.isEmpty {
+                        WrappingChipFlow(horizontalSpacing: WurdaSpace.s2, verticalSpacing: WurdaSpace.s2) {
                             ForEach(subs) { sub in
                                 FilterPillButton(
                                     label: sub.label,
@@ -190,14 +213,13 @@ public struct WurdaMapFilterView: View {
                                 }
                             }
                         }
-                    }
-                    .padding(.leading, 12)
-                    .padding(.top, 2)
-                    .overlay(alignment: .leading) {
-                        Rectangle()
-                            .fill(WurdaColor.border)
-                            .frame(width: 2)
-                            .padding(.vertical, 2)
+                        .padding(.leading, WurdaSpace.s3)
+                        .overlay(alignment: .leading) {
+                            Rectangle()
+                                .fill(WurdaColor.border)
+                                .frame(width: 2)
+                                .padding(.vertical, 2)
+                        }
                     }
                 }
             }
@@ -229,17 +251,17 @@ private struct FilterPillButton: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 5) {
+            HStack(spacing: WurdaSpace.s1) {
                 Text(label)
-                    .font(.system(size: 13.5, weight: isSelected ? .semibold : .medium))
+                    .font(WurdaTypography.small)
                     .foregroundStyle(isSelected ? accent.onAccent : WurdaColor.textPrimary)
                 Text(WurdaMapCopy.number(count))
-                    .font(.system(size: 12))
+                    .font(WurdaTypography.label)
                     .foregroundStyle(isSelected ? accent.onAccent.opacity(0.8) : WurdaColor.textMuted)
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .frame(minHeight: 36)
+            .padding(.horizontal, WurdaSpace.s3)
+            .padding(.vertical, WurdaSpace.s2)
+            .frame(minHeight: WurdaLayout.minTouchTarget)
             .background(isSelected ? accent.accent : WurdaColor.bgCard)
             .clipShape(Capsule())
             .overlay(
@@ -247,7 +269,7 @@ private struct FilterPillButton: View {
                     .stroke(isSelected ? accent.accent : WurdaColor.border, lineWidth: 1)
             )
             .opacity(isDisabled ? 0.38 : 1.0)
-            .padding(.leading, isIndented ? 8 : 0)
+            .padding(.leading, isIndented ? WurdaSpace.s2 : 0)
         }
         .buttonStyle(.plain)
         .disabled(isDisabled)
@@ -256,7 +278,7 @@ private struct FilterPillButton: View {
     }
 }
 
-/// Simple wrapping flow layout for filter pills that handles Dynamic Type cleanly.
+/// Wrapping flow layout for filter pills that scales with Dynamic Type.
 private struct WrappingChipFlow: Layout {
     let horizontalSpacing: CGFloat
     let verticalSpacing: CGFloat

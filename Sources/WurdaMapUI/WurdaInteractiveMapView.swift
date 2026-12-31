@@ -463,7 +463,7 @@ final class WurdaMapUIView: UIView, UIGestureRecognizerDelegate {
         }
 
         let pan = UIPanGestureRecognizer(target: self, action: #selector(handlePan(_:)))
-        pan.maximumNumberOfTouches = 2
+        pan.maximumNumberOfTouches = 1
         pan.delegate = self
         addGestureRecognizer(pan)
 
@@ -532,7 +532,13 @@ final class WurdaMapUIView: UIView, UIGestureRecognizerDelegate {
             excludedRects: engine.excludedRects(bottomInset: focusBottomOffset),
             isMini: false,
             baseCache: engine.baseCache,
-            allowStaleZoom: engine.isZoomGestureActive
+            allowStaleZoom: engine.isZoomGestureActive,
+            preferAsyncCacheRebuild: true,
+            onCacheReady: { [weak self] in
+                Task { @MainActor [weak self] in
+                    self?.setNeedsDisplay()
+                }
+            }
         )
     }
 
@@ -793,7 +799,13 @@ final class WurdaMapNSView: NSView {
             excludedRects: engine.excludedRects(bottomInset: focusBottomOffset),
             isMini: false,
             baseCache: engine.baseCache,
-            allowStaleZoom: engine.isZoomGestureActive
+            allowStaleZoom: engine.isZoomGestureActive,
+            preferAsyncCacheRebuild: true,
+            onCacheReady: { [weak self] in
+                Task { @MainActor [weak self] in
+                    self?.needsDisplay = true
+                }
+            }
         )
 
         // Draw hover tooltip on Mac anchored to the hovered spot's screen position.
@@ -808,9 +820,12 @@ final class WurdaMapNSView: NSView {
             )
             let spotR = MapClustering.spotRadius(activeCount: spot.activeIds.count)
             let text = engine.tooltipText(for: spot)
+            let fgColor = NSColor(cgColor: engine.palette.tooltipFg) ?? .labelColor
+            let bgColor = NSColor(cgColor: engine.palette.tooltipBg) ?? .windowBackgroundColor
+            let borderColor = NSColor(cgColor: engine.palette.tooltipBorder) ?? .separatorColor
             let attrs: [NSAttributedString.Key: Any] = [
                 .font: NSFont.systemFont(ofSize: 12, weight: .medium),
-                .foregroundColor: NSColor(cgColor: WurdaMapPalette.cgColor(hex: "#F6F4EF")) ?? .white,
+                .foregroundColor: fgColor,
             ]
             let attr = NSAttributedString(string: text, attributes: attrs)
             let textSize = attr.size()
@@ -820,8 +835,11 @@ final class WurdaMapNSView: NSView {
             let boxY = max(8, pt.y - spotR - boxH - 10)
             let boxRect = CGRect(x: boxX, y: boxY, width: boxW, height: boxH)
             let path = NSBezierPath(roundedRect: boxRect, xRadius: 6, yRadius: 6)
-            (NSColor(cgColor: WurdaMapPalette.cgColor(hex: "#1E1D1A")) ?? .black).setFill()
+            bgColor.setFill()
             path.fill()
+            borderColor.setStroke()
+            path.lineWidth = 1
+            path.stroke()
             attr.draw(at: CGPoint(x: boxX + 8, y: boxY + 5))
         }
     }
@@ -897,12 +915,26 @@ final class WurdaMapNSView: NSView {
 
     override func scrollWheel(with event: NSEvent) {
         let pt = convert(event.locationInWindow, from: nil)
-        let delta = event.scrollingDeltaY
-        guard abs(delta) > 0.01 else { return }
-        let factor = exp(Double(delta) * (event.hasPreciseScrollingDeltas ? 0.008 : 0.06))
-        engine.isZoomGestureActive = true
-        engine.zoom(by: factor, around: pt, animated: false)
-        scheduleZoomSettle()
+        let mods = event.modifierFlags.intersection([.command, .control, .option])
+        // Hold Command/Control/Option to zoom around cursor, or use a non-precise mouse wheel.
+        if !mods.isEmpty || !event.hasPreciseScrollingDeltas {
+            let delta = event.scrollingDeltaY
+            guard abs(delta) > 0.01 else { return }
+            let factor = exp(Double(delta) * (event.hasPreciseScrollingDeltas ? 0.008 : 0.06))
+            engine.isZoomGestureActive = true
+            engine.zoom(by: factor, around: pt, animated: false)
+            scheduleZoomSettle()
+        } else {
+            // Plain two-finger trackpad scroll pans the map.
+            let dx = event.scrollingDeltaX
+            let dy = event.scrollingDeltaY
+            guard abs(dx) > 0.01 || abs(dy) > 0.01 else { return }
+            engine.hoveredSpotKey = nil
+            engine.pan(by: CGSize(width: dx, height: dy))
+            if event.phase == .ended || event.momentumPhase == .ended {
+                engine.emitCamera()
+            }
+        }
     }
 
     override func magnify(with event: NSEvent) {
@@ -931,6 +963,27 @@ final class WurdaMapNSView: NSView {
     }
 
     override func keyDown(with event: NSEvent) {
+        let panStep: CGFloat = 64
+        switch event.keyCode {
+        case 123: // Left arrow
+            engine.pan(by: CGSize(width: panStep, height: 0))
+            engine.emitCamera()
+            return
+        case 124: // Right arrow
+            engine.pan(by: CGSize(width: -panStep, height: 0))
+            engine.emitCamera()
+            return
+        case 125: // Down arrow
+            engine.pan(by: CGSize(width: 0, height: -panStep))
+            engine.emitCamera()
+            return
+        case 126: // Up arrow
+            engine.pan(by: CGSize(width: 0, height: panStep))
+            engine.emitCamera()
+            return
+        default:
+            break
+        }
         guard let chars = event.charactersIgnoringModifiers else {
             super.keyDown(with: event)
             return

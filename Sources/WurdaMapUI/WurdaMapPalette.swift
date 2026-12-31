@@ -1,8 +1,10 @@
 import CoreGraphics
-import SwiftUI
+import Foundation
 import WurdaDesign
 
 /// Resolved CoreGraphics palette for light and dark map rendering.
+/// Reuses `WurdaColorTokens` for land, text, halo, and ring colors; only the subtle
+/// sea and coast tints (not present in the core UI token set) remain map-specific.
 public struct WurdaMapPalette: Sendable, Equatable {
     public let sea: CGColor
     public let land: CGColor
@@ -14,37 +16,54 @@ public struct WurdaMapPalette: Sendable, Equatable {
     public let labelPlace: CGColor
     public let labelHalo: CGColor
     public let ring: CGColor
+    public let tooltipBg: CGColor
+    public let tooltipBorder: CGColor
+    public let tooltipFg: CGColor
     public let isDark: Bool
 
     public static func resolve(isDark: Bool, accent: WurdaAccent) -> WurdaMapPalette {
         if isDark {
-            let accentHex = accent.accentDarkHex
+            let land = cgColor(hex: "#26241F")
+            let sea = cgColor(hex: "#121413")
+            let coast = cgColor(hex: "#47433A")
+            let textPrimary = cgColor(hex: WurdaColorTokens.textPrimary.darkHex)
+            let textMuted = cgColor(hex: WurdaColorTokens.textMuted.darkHex)
             return WurdaMapPalette(
-                sea: cgColor(hex: "#121413"),
-                land: cgColor(hex: "#26241F"),
-                coast: cgColor(hex: "#47433A"),
-                lake: cgColor(hex: "#121413"),
-                accent: cgColor(hex: accentHex),
-                earlier: cgColor(hex: "#9C968A"),
-                labelCountry: cgColor(hex: "#9C968A"),
-                labelPlace: cgColor(hex: "#EFEBE3"),
-                labelHalo: cgColor(hex: "#26241F"),
-                ring: cgColor(hex: "#EFEBE3"),
+                sea: sea,
+                land: land,
+                coast: coast,
+                lake: sea,
+                accent: cgColor(hex: accent.accentDarkHex),
+                earlier: textMuted,
+                labelCountry: textMuted,
+                labelPlace: textPrimary,
+                labelHalo: land,
+                ring: textPrimary,
+                tooltipBg: cgColor(hex: WurdaColorTokens.bgCard.darkHex),
+                tooltipBorder: cgColor(hex: WurdaColorTokens.border.darkHex),
+                tooltipFg: textPrimary,
                 isDark: true
             )
         } else {
-            let accentHex = accent.accentLightHex
+            let land = cgColor(hex: WurdaColorTokens.bgSurface.lightHex)
+            let sea = cgColor(hex: "#E7E9E6")
+            let coast = cgColor(hex: "#CFC9BC")
+            let textPrimary = cgColor(hex: WurdaColorTokens.textPrimary.lightHex)
+            let textMuted = cgColor(hex: WurdaColorTokens.textMuted.lightHex)
             return WurdaMapPalette(
-                sea: cgColor(hex: "#E7E9E6"),
-                land: cgColor(hex: "#FBFAF7"),
-                coast: cgColor(hex: "#CFC9BC"),
-                lake: cgColor(hex: "#E7E9E6"),
-                accent: cgColor(hex: accentHex),
-                earlier: cgColor(hex: "#6B675E"),
-                labelCountry: cgColor(hex: "#6B675E"),
-                labelPlace: cgColor(hex: "#1E1D1A"),
-                labelHalo: cgColor(hex: "#FBFAF7"),
-                ring: cgColor(hex: "#1E1D1A"),
+                sea: sea,
+                land: land,
+                coast: coast,
+                lake: sea,
+                accent: cgColor(hex: accent.accentLightHex),
+                earlier: textMuted,
+                labelCountry: textMuted,
+                labelPlace: textPrimary,
+                labelHalo: land,
+                ring: textPrimary,
+                tooltipBg: cgColor(hex: WurdaColorTokens.bgCard.lightHex),
+                tooltipBorder: cgColor(hex: WurdaColorTokens.border.lightHex),
+                tooltipFg: textPrimary,
                 isDark: false
             )
         }

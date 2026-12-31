@@ -197,12 +197,111 @@ final class MapParityAndCoreTests: XCTestCase {
             )
             XCTAssertEqual(result.filtered.count, tc.expectedCount, "\(tc.name) count")
             XCTAssertEqual(result.filtered.map(\.id), tc.expectedIds, "\(tc.name) ids")
+            var actualAgeCounts: [String: Int] = [:]
+            for (k, v) in result.counts.age { actualAgeCounts[k.rawValue] = v }
+            XCTAssertEqual(actualAgeCounts, tc.expectedAgeCounts, "\(tc.name) age counts")
             XCTAssertEqual(result.counts.region, tc.expectedRegionCounts, "\(tc.name) region counts")
             XCTAssertEqual(result.counts.object, tc.expectedObjectCounts, "\(tc.name) object counts")
             XCTAssertEqual(result.counts.material, tc.expectedMaterialCounts, "\(tc.name) material counts")
             XCTAssertEqual(result.counts.runes, tc.expectedRunesCounts, "\(tc.name) runes counts")
             XCTAssertEqual(result.counts.more, tc.expectedMoreCounts, "\(tc.name) more counts")
         }
+    }
+
+    func testReviewEdgeCasesRoundingTieBreaksFallbackAndSafety() {
+        // 1) JS toFixed(4) boundary rounding
+        XCTAssertEqual(MapClustering.spotKeyForCoords(lat: 59.12345, lon: 63.42785), "59.1234,63.4278")
+
+        // 2) Deterministic first-inserted label tie-break
+        let pt = MapProjection.projectLonLat(lon: 18.06, lat: 59.33)
+        let tied = [
+            MapInscriptionInput(id: "t1", signum: "U 1", corpus: "viking-age", findPlace: MapFindPlace(place: "Alpha")),
+            MapInscriptionInput(id: "t2", signum: "U 2", corpus: "viking-age", findPlace: MapFindPlace(place: "Delta")),
+            MapInscriptionInput(id: "t3", signum: "U 3", corpus: "viking-age", findPlace: MapFindPlace(place: "Gamma")),
+        ]
+        let tiedPts = Dictionary(uniqueKeysWithValues: tied.map { ($0.id, ResolvedInscriptionPoint(lat: 59.33, lon: 18.06, x: pt.x, y: pt.y, origin: .official)) })
+        for _ in 0..<10 {
+            let spots = MapClustering.groupIntoSpots(activeInscriptions: tied, pointsById: tiedPts)
+            XCTAssertEqual(spots.first?.placeLabel, "Alpha")
+        }
+
+        // 3) Nearby tie-break matches JS localeCompare (U 10 < U 100 < U 11 < U 2)
+        let selfPt = ResolvedInscriptionPoint(lat: 59.33, lon: 18.06, x: pt.x, y: pt.y, origin: .official)
+        let sameSpot = [
+            MapInscriptionInput(id: "self", signum: "U 1", corpus: "viking-age", findPlace: MapFindPlace(place: "Site")),
+            MapInscriptionInput(id: "a", signum: "U 2", corpus: "viking-age", findPlace: MapFindPlace(place: "Site")),
+            MapInscriptionInput(id: "b", signum: "U 10", corpus: "viking-age", findPlace: MapFindPlace(place: "Site")),
+            MapInscriptionInput(id: "c", signum: "U 100", corpus: "viking-age", findPlace: MapFindPlace(place: "Site")),
+            MapInscriptionInput(id: "d", signum: "U 11", corpus: "viking-age", findPlace: MapFindPlace(place: "Site")),
+        ]
+        let samePts = Dictionary(uniqueKeysWithValues: sameSpot.map { ($0.id, selfPt) })
+        let near = MapNearby.findNearby(selfId: "self", selfPoint: selfPt, candidates: sameSpot, pointsById: samePts, limit: 4)
+        XCTAssertEqual(near.map(\.inscription.signum), ["U 10", "U 100", "U 11", "U 2"])
+
+        // 4) Negative facet indices never crash and fall back safely; missing facet uses fallback country map
+        let badFacets = InscriptionsFacetsFile(
+            format: 1,
+            regions: ["sweden"],
+            subregions: [""],
+            objects: ["runestones"],
+            materials: ["stone"],
+            entries: ["neg": [-1, -1, -1, -1, 0]]
+        )
+        let edgeInputs = [
+            MapInscriptionInput(id: "neg", signum: "X 1", corpus: "viking-age", findPlace: MapFindPlace(country: "EE")),
+            MapInscriptionInput(id: "ee", signum: "X 2", corpus: "viking-age", findPlace: MapFindPlace(country: "EE")),
+            MapInscriptionInput(id: "by", signum: "X 3", corpus: "viking-age", findPlace: MapFindPlace(country: "BY")),
+        ]
+        let prepared = InscriptionsFilterEngine.prepareInscriptions(edgeInputs, facets: badFacets)
+        XCTAssertEqual(prepared[0].region, "not-known")
+        XCTAssertEqual(prepared[0].object, "other")
+        XCTAssertEqual(prepared[0].material, "other")
+        XCTAssertEqual(prepared[1].region, "elsewhere")
+        XCTAssertTrue(prepared[1].haystack.contains("estonia"))
+        XCTAssertTrue(prepared[2].haystack.contains("belarus"))
+
+        // 5) Empty word: "" is treated as no filter
+        let emptyWord = InscriptionsFilterEngine.evaluate(
+            prepared: prepared,
+            state: InscriptionsFilterState(word: "")
+        )
+        XCTAssertEqual(emptyWord.filtered.count, 3)
+
+        // 6) subregionsByMain and parent-plus-child region evaluation
+        let subFacets = InscriptionsFacetsFile(
+            format: 1,
+            regions: ["sweden", "norway"],
+            subregions: ["", "Uppland", "Gotland"],
+            objects: ["runestones", "other"],
+            materials: ["stone", "other"],
+            entries: [
+                "u1": [0, 1, 0, 0, 0],
+                "g1": [0, 2, 1, 1, 0],
+            ]
+        )
+        let subPrep = InscriptionsFilterEngine.prepareInscriptions([
+            MapInscriptionInput(id: "u1", signum: "U 1", corpus: "viking-age", findPlace: MapFindPlace(country: "SE")),
+            MapInscriptionInput(id: "g1", signum: "G 1", corpus: "viking-age", findPlace: MapFindPlace(country: "SE")),
+        ], facets: subFacets)
+        let subRes = InscriptionsFilterEngine.evaluate(prepared: subPrep, state: InscriptionsFilterState(regions: ["sweden", "sweden/uppland"]))
+        XCTAssertEqual(subRes.counts.subregionsByMain["sweden"]?.count, 2)
+        XCTAssertEqual(subRes.filtered.count, 2)
+
+        // 7) Object/Material sortedChoices puts "other" last, then count desc, then label asc
+        let sortedObj = InscriptionsFilterEngine.sortedChoices(
+            for: .object,
+            choices: [
+                MapFacetChoice(id: "other", label: "Other"),
+                MapFacetChoice(id: "sticks", label: "Sticks and tags"),
+                MapFacetChoice(id: "runestones", label: "Runestones"),
+            ],
+            counts: InscriptionsFacetCounts(object: ["other": 99, "sticks": 10, "runestones": 10])
+        )
+        XCTAssertEqual(sortedObj.map(\.id), ["runestones", "sticks", "other"])
+
+        // 8) Fast outline decoder handles huge integer overflow gracefully by falling back to JSONDecoder
+        let huge = Data(#"{"format_version":1,"projection":{"p1":50,"p2":62,"p0":56,"l0":11,"k":6000},"scale":2,"bounds":[0,0,10,10],"land":[[999999999999999999999999999999,0,1,1,2,0]],"lakes":[]}"#.utf8)
+        XCTAssertNoThrow(try MapDataLoader.loadOutlineGeometry(from: huge))
     }
 
     func testRegionParentChildNarrowingAndHidingSingleChoiceGroups() {

@@ -118,8 +118,11 @@ public enum MapDataLoader {
                     idx += 1
                 }
                 guard let dy = parseSignedInt(in: bytes, index: &idx) else { return nil }
-                xAcc += dx
-                yAcc += dy
+                let (nx, xOverflow) = xAcc.addingReportingOverflow(dx)
+                let (ny, yOverflow) = yAcc.addingReportingOverflow(dy)
+                if xOverflow || yOverflow { return nil }
+                xAcc = nx
+                yAcc = ny
                 let px = Double(xAcc) * invScale
                 let py = Double(yAcc) * invScale
                 if isFirst {
@@ -150,7 +153,12 @@ public enum MapDataLoader {
         while idx < count {
             let b = bytes[idx]
             if b >= 0x30 && b <= 0x39 {
-                value = value &* 10 &+ Int(b - 0x30)
+                let digit = Int(b - 0x30)
+                let (mul, mOverflow) = value.multipliedReportingOverflow(by: 10)
+                if mOverflow { return nil }
+                let (sum, sOverflow) = mul.addingReportingOverflow(digit)
+                if sOverflow { return nil }
+                value = sum
                 hasDigit = true
                 idx += 1
             } else if b == 0x2E || b == 0x65 || b == 0x45 { // '.' or 'e'/'E' -> float, fall back
@@ -160,7 +168,11 @@ public enum MapDataLoader {
             }
         }
         guard hasDigit else { return nil }
-        return neg ? -value : value
+        if neg {
+            let (negated, overflow) = 0.subtractingReportingOverflow(value)
+            return overflow ? nil : negated
+        }
+        return value
     }
 
     /// Build immutable land and lake `CGPath`s once per outline load for fast rendering.

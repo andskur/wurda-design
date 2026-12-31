@@ -35,36 +35,26 @@ public enum MapClustering {
         CountryAnchor(name: "Faroes", lon: -6.9, lat: 62.0, minZoom: 0.5, maxZoom: 2.0),
     ]
 
-    private struct CoordsBucket: Hashable {
-        let latQ: Int
-        let lonQ: Int
-    }
-
+    /// Formats coordinates identically to JavaScript's `Number.prototype.toFixed(4)`
+    /// using libc `snprintf` (exact IEEE 754 binary value, C locale, ~100x faster than
+    /// `String(format:locale:)`). Matches `59.12345 -> "59.1234"` and `63.42785 -> "63.4278"`.
     public static func spotKeyForCoords(lat: Double, lon: Double) -> String {
-        let latQ = Int((lat * 10_000.0).rounded())
-        let lonQ = Int((lon * 10_000.0).rounded())
-        return formatCoordsBucket(latQ: latQ, lonQ: lonQ)
-    }
-
-    private static func formatCoordsBucket(latQ: Int, lonQ: Int) -> String {
-        func fmt(_ v: Int) -> String {
-            let neg = v < 0
-            let a = abs(v)
-            let whole = a / 10_000
-            let frac = a % 10_000
-            let fStr: String
-            if frac < 10 { fStr = "000\(frac)" }
-            else if frac < 100 { fStr = "00\(frac)" }
-            else if frac < 1000 { fStr = "0\(frac)" }
-            else { fStr = "\(frac)" }
-            return neg ? "-\(whole).\(fStr)" : "\(whole).\(fStr)"
+        var buf = [CChar](repeating: 0, count: 64)
+        let n = buf.withUnsafeMutableBufferPointer { ptr in
+            withVaList([lat, lon]) { args in
+                vsnprintf(ptr.baseAddress!, ptr.count, "%.4f,%.4f", args)
+            }
         }
-        return "\(fmt(latQ)),\(fmt(lonQ))"
+        guard n > 0 else { return "\(lat),\(lon)" }
+        return buf.withUnsafeBufferPointer { ptr in
+            String(cString: ptr.baseAddress!)
+        }
     }
 
-    /// Group inscriptions sharing the same rounded coordinate into one spot.
+    /// Group inscriptions sharing the same `toFixed(4)` coordinate key into one spot.
     /// Background (`earlier`) spots are sorted first so active spots draw on top,
     /// and larger spots draw before smaller spots so single finds remain tappable.
+    /// Label ties break deterministically by first-seen insertion order, matching `mapCluster.ts`.
     public static func groupIntoSpots(
         activeInscriptions: [MapInscriptionInput],
         earlierInscriptions: [MapInscriptionInput] = [],
@@ -80,24 +70,22 @@ public enum MapClustering {
             var activeIds: [String] = []
             var earlierIds: [String] = []
             var labelCounts: [String: Int] = [:]
+            var labelOrder: [String] = []
             var handCount = 0
             var siteCount = 0
             var earlierHandCount = 0
             var earlierSiteCount = 0
         }
 
-        var map: [CoordsBucket: Accumulator] = [:]
+        var map: [String: Accumulator] = [:]
         map.reserveCapacity(activeInscriptions.count)
 
         for ins in earlierInscriptions {
             guard let pt = pointsById[ins.id] else { continue }
-            let bucket = CoordsBucket(
-                latQ: Int((pt.lat * 10_000.0).rounded()),
-                lonQ: Int((pt.lon * 10_000.0).rounded())
-            )
-            if map[bucket] == nil {
-                map[bucket] = Accumulator(
-                    key: formatCoordsBucket(latQ: bucket.latQ, lonQ: bucket.lonQ),
+            let key = spotKeyForCoords(lat: pt.lat, lon: pt.lon)
+            if map[key] == nil {
+                map[key] = Accumulator(
+                    key: key,
                     lat: pt.lat,
                     lon: pt.lon,
                     x: pt.x,
@@ -105,24 +93,21 @@ public enum MapClustering {
                     initialLabel: MapDataLoader.formatPlaceLabel(findPlace: ins.findPlace)
                 )
             }
-            map[bucket]!.earlierIds.append(ins.id)
+            map[key]!.earlierIds.append(ins.id)
             if pt.origin == .villageOrParish {
-                map[bucket]!.earlierHandCount += 1
+                map[key]!.earlierHandCount += 1
             } else if pt.origin == .townOrSite {
-                map[bucket]!.earlierSiteCount += 1
+                map[key]!.earlierSiteCount += 1
             }
         }
 
         for ins in activeInscriptions {
             guard let pt = pointsById[ins.id] else { continue }
-            let bucket = CoordsBucket(
-                latQ: Int((pt.lat * 10_000.0).rounded()),
-                lonQ: Int((pt.lon * 10_000.0).rounded())
-            )
+            let key = spotKeyForCoords(lat: pt.lat, lon: pt.lon)
             let label = MapDataLoader.formatPlaceLabel(findPlace: ins.findPlace)
-            if map[bucket] == nil {
-                map[bucket] = Accumulator(
-                    key: formatCoordsBucket(latQ: bucket.latQ, lonQ: bucket.lonQ),
+            if map[key] == nil {
+                map[key] = Accumulator(
+                    key: key,
                     lat: pt.lat,
                     lon: pt.lon,
                     x: pt.x,
@@ -130,14 +115,19 @@ public enum MapClustering {
                     initialLabel: label
                 )
             }
-            map[bucket]!.activeIds.append(ins.id)
+            map[key]!.activeIds.append(ins.id)
             if pt.origin == .villageOrParish {
-                map[bucket]!.handCount += 1
+                map[key]!.handCount += 1
             } else if pt.origin == .townOrSite {
-                map[bucket]!.siteCount += 1
+                map[key]!.siteCount += 1
             }
             if !label.isEmpty && label != "Unnamed place" {
-                map[bucket]!.labelCounts[label, default: 0] += 1
+                if map[key]!.labelCounts[label] == nil {
+                    map[key]!.labelOrder.append(label)
+                    map[key]!.labelCounts[label] = 1
+                } else {
+                    map[key]!.labelCounts[label]! += 1
+                }
             }
         }
 
@@ -146,9 +136,12 @@ public enum MapClustering {
         for acc in map.values {
             var bestLabel = acc.initialLabel
             var bestCount = -1
-            for (label, count) in acc.labelCounts where count > bestCount {
-                bestCount = count
-                bestLabel = label
+            for label in acc.labelOrder {
+                let count = acc.labelCounts[label] ?? 0
+                if count > bestCount {
+                    bestCount = count
+                    bestLabel = label
+                }
             }
             let hasActive = !acc.activeIds.isEmpty
             let handCount = hasActive ? acc.handCount : acc.earlierHandCount
