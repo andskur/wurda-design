@@ -413,4 +413,62 @@ final class MapParityAndCoreTests: XCTestCase {
             XCTAssertFalse(s.contains("—"), "Copy must not contain em dashes: \(s)")
         }
     }
+
+    func testFitBoundsAndVisibleBoundsRespectBottomInset() {
+        let width = 390.0
+        let height = 600.0
+        let padding = 28.0
+        let inset = 104.0
+        let bounds = MapBounds(minX: -200, minY: -500, maxX: 400, maxY: 600)
+
+        let camNoInset = MapProjection.fitBoundsToCamera(
+            bounds: bounds,
+            width: width,
+            height: height,
+            paddingPx: padding
+        )
+        let visNoInsetDefault = MapProjection.visibleMapBounds(camera: camNoInset, width: width, height: height)
+        let visNoInsetZero = MapProjection.visibleMapBounds(camera: camNoInset, width: width, height: height, bottomInset: 0)
+        XCTAssertEqual(visNoInsetDefault, visNoInsetZero)
+
+        let cam = MapProjection.fitBoundsToCamera(
+            bounds: bounds,
+            width: width,
+            height: height,
+            paddingPx: padding,
+            bottomInset: inset
+        )
+        let topPt = MapProjection.mapToScreen(x: bounds.minX, y: bounds.minY, camera: cam, width: width, height: height)
+        let bottomPt = MapProjection.mapToScreen(x: bounds.maxX, y: bounds.maxY, camera: cam, width: width, height: height)
+        let midPt = MapProjection.mapToScreen(
+            x: (bounds.minX + bounds.maxX) / 2.0,
+            y: (bounds.minY + bounds.maxY) / 2.0,
+            camera: cam,
+            width: width,
+            height: height
+        )
+
+        XCTAssertGreaterThanOrEqual(topPt.y, padding - 0.01)
+        XCTAssertLessThanOrEqual(bottomPt.y, height - inset - padding + 0.01)
+        XCTAssertEqual(midPt.y, (height - inset) / 2.0, accuracy: 0.01)
+
+        let vis = MapProjection.visibleMapBounds(camera: cam, width: width, height: height, bottomInset: inset)
+        XCTAssertGreaterThanOrEqual(bounds.minY, vis.minY - 0.01)
+        XCTAssertLessThanOrEqual(bounds.maxY, vis.maxY + 0.01)
+
+        // Points just above the closed sheet are included; points behind it are excluded.
+        let justAbove = MapProjection.screenToMap(sx: width / 2.0, sy: height - inset - 1.0, camera: cam, width: width, height: height)
+        let behindSheet = MapProjection.screenToMap(sx: width / 2.0, sy: height - inset + 1.0, camera: cam, width: width, height: height)
+        XCTAssertLessThanOrEqual(justAbove.y, vis.maxY)
+        XCTAssertGreaterThan(behindSheet.y, vis.maxY)
+
+        // Also handle bottomInset larger than half the viewport height cleanly.
+        let largeInset = 360.0
+        let visLarge = MapProjection.visibleMapBounds(camera: cam, width: width, height: height, bottomInset: largeInset)
+        let aboveLarge = MapProjection.screenToMap(sx: width / 2.0, sy: height - largeInset - 1.0, camera: cam, width: width, height: height)
+        let behindLarge = MapProjection.screenToMap(sx: width / 2.0, sy: height - largeInset + 1.0, camera: cam, width: width, height: height)
+        XCTAssertLessThan(visLarge.maxY, cam.cy)
+        XCTAssertLessThanOrEqual(aboveLarge.y, visLarge.maxY)
+        XCTAssertGreaterThan(behindLarge.y, visLarge.maxY)
+    }
 }

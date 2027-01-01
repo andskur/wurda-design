@@ -22,6 +22,7 @@ public struct WurdaInteractiveMapView: View {
     public let highlightedSpotKey: String?
     public let focusSpotKey: String?
     public let focusBottomOffset: CGFloat
+    public let fitBottomInset: CGFloat
     public let findsInViewCount: Int
     public let onCameraChange: ((MapCamera, CGSize) -> Void)?
     public let onSelectSpot: ((MapSpot?) -> Void)?
@@ -47,6 +48,7 @@ public struct WurdaInteractiveMapView: View {
         highlightedSpotKey: String? = nil,
         focusSpotKey: String? = nil,
         focusBottomOffset: CGFloat = 0,
+        fitBottomInset: CGFloat = 0,
         findsInViewCount: Int = 0,
         onCameraChange: ((MapCamera, CGSize) -> Void)? = nil,
         onSelectSpot: ((MapSpot?) -> Void)? = nil
@@ -61,6 +63,7 @@ public struct WurdaInteractiveMapView: View {
         self.highlightedSpotKey = highlightedSpotKey
         self.focusSpotKey = focusSpotKey
         self.focusBottomOffset = focusBottomOffset
+        self.fitBottomInset = fitBottomInset
         self.findsInViewCount = findsInViewCount
         self.onCameraChange = onCameraChange
         self.onSelectSpot = onSelectSpot
@@ -83,6 +86,7 @@ public struct WurdaInteractiveMapView: View {
                 highlightedSpotKey: highlightedSpotKey,
                 focusSpotKey: focusSpotKey,
                 focusBottomOffset: focusBottomOffset,
+                fitBottomInset: fitBottomInset,
                 palette: palette,
                 reduceMotion: reduceMotion,
                 zoomCommand: zoomCommand,
@@ -157,6 +161,7 @@ final class InteractiveMapEngine {
     var hoveredSpotKey: String?
     var reduceMotion = false
     var isZoomGestureActive = false
+    var fitBottomInset: CGFloat = 0
 
     var currentCamera = MapCamera(cx: 0, cy: 0, zoom: 0.4)
     var initialized = false
@@ -197,7 +202,8 @@ final class InteractiveMapEngine {
                         paddingPx: 28,
                         minSpan: 260,
                         maxZoom: Self.maxZoom,
-                        minZoom: Self.minZoom
+                        minZoom: Self.minZoom,
+                        bottomInset: Double(fitBottomInset)
                     )
                 )
             }
@@ -222,7 +228,8 @@ final class InteractiveMapEngine {
                 paddingPx: 28,
                 minSpan: 260,
                 maxZoom: Self.maxZoom,
-                minZoom: Self.minZoom
+                minZoom: Self.minZoom,
+                bottomInset: Double(fitBottomInset)
             )
         )
         flyTo(next)
@@ -304,7 +311,10 @@ final class InteractiveMapEngine {
 
     func zoom(by factor: Double, around screenPt: CGPoint? = nil, animated: Bool = true) {
         guard size.width > 0, size.height > 0 else { return }
-        let anchor = screenPt ?? CGPoint(x: size.width / 2.0, y: size.height / 2.0)
+        let anchor = screenPt ?? CGPoint(
+            x: size.width / 2.0,
+            y: max(20.0, (size.height - fitBottomInset) / 2.0)
+        )
         let before = MapProjection.screenToMap(
             sx: Double(anchor.x),
             sy: Double(anchor.y),
@@ -389,6 +399,7 @@ private struct PlatformInteractiveMapRepresentable: UIViewRepresentable {
     let highlightedSpotKey: String?
     let focusSpotKey: String?
     let focusBottomOffset: CGFloat
+    let fitBottomInset: CGFloat
     let palette: WurdaMapPalette
     let reduceMotion: Bool
     let zoomCommand: WurdaInteractiveMapView.ZoomCommand?
@@ -424,12 +435,14 @@ private struct PlatformInteractiveMapRepresentable: UIViewRepresentable {
             }
         }
         e.onSelectSpot = onSelectSpot
+        e.fitBottomInset = fitBottomInset
         uiView.focusBottomOffset = focusBottomOffset
+        uiView.fitBottomInset = fitBottomInset
         if needsInvalidate { e.baseCache.invalidate() }
-        e.updateSize(uiView.bounds.size, fitBounds: fitBounds, fitTrigger: fitTrigger, restoredCamera: camera)
         uiView.fitBounds = fitBounds
         uiView.fitTrigger = fitTrigger
         uiView.restoredCamera = camera
+        e.updateSize(uiView.bounds.size, fitBounds: fitBounds, fitTrigger: fitTrigger, restoredCamera: camera)
         e.handleFitTrigger(fitBounds: fitBounds, fitTrigger: fitTrigger)
         e.handleFocusSpot(key: focusSpotKey, bottomOffset: focusBottomOffset)
         if let cmd = zoomCommand, cmd.id != e.lastZoomCommandId {
@@ -446,6 +459,7 @@ final class WurdaMapUIView: UIView, UIGestureRecognizerDelegate {
     var fitTrigger = 0
     var restoredCamera: MapCamera?
     var focusBottomOffset: CGFloat = 0
+    var fitBottomInset: CGFloat = 0
 
     private var lastPanTranslation: CGPoint = .zero
     private var pinchStartZoom: Double = 1
@@ -493,6 +507,7 @@ final class WurdaMapUIView: UIView, UIGestureRecognizerDelegate {
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        engine.fitBottomInset = fitBottomInset
         engine.updateSize(bounds.size, fitBounds: fitBounds, fitTrigger: fitTrigger, restoredCamera: restoredCamera)
     }
 
@@ -529,7 +544,7 @@ final class WurdaMapUIView: UIView, UIGestureRecognizerDelegate {
             selectedSpotKey: engine.selectedSpotKey,
             highlightedSpotKey: engine.highlightedSpotKey,
             hoveredSpotKey: engine.hoveredSpotKey,
-            excludedRects: engine.excludedRects(bottomInset: focusBottomOffset),
+            excludedRects: engine.excludedRects(bottomInset: max(focusBottomOffset, fitBottomInset)),
             isMini: false,
             baseCache: engine.baseCache,
             allowStaleZoom: engine.isZoomGestureActive,
@@ -659,6 +674,7 @@ private struct PlatformInteractiveMapRepresentable: NSViewRepresentable {
     let highlightedSpotKey: String?
     let focusSpotKey: String?
     let focusBottomOffset: CGFloat
+    let fitBottomInset: CGFloat
     let palette: WurdaMapPalette
     let reduceMotion: Bool
     let zoomCommand: WurdaInteractiveMapView.ZoomCommand?
@@ -694,7 +710,9 @@ private struct PlatformInteractiveMapRepresentable: NSViewRepresentable {
             }
         }
         e.onSelectSpot = onSelectSpot
+        e.fitBottomInset = fitBottomInset
         nsView.focusBottomOffset = focusBottomOffset
+        nsView.fitBottomInset = fitBottomInset
         if needsInvalidate { e.baseCache.invalidate() }
         nsView.fitBounds = fitBounds
         nsView.fitTrigger = fitTrigger
@@ -716,6 +734,7 @@ final class WurdaMapNSView: NSView {
     var fitTrigger = 0
     var restoredCamera: MapCamera?
     var focusBottomOffset: CGFloat = 0
+    var fitBottomInset: CGFloat = 0
 
     private var dragLast: CGPoint?
     private var dragMoved = false
@@ -745,6 +764,7 @@ final class WurdaMapNSView: NSView {
 
     override func setFrameSize(_ newSize: NSSize) {
         super.setFrameSize(newSize)
+        engine.fitBottomInset = fitBottomInset
         engine.updateSize(newSize, fitBounds: fitBounds, fitTrigger: fitTrigger, restoredCamera: restoredCamera)
     }
 
@@ -796,7 +816,7 @@ final class WurdaMapNSView: NSView {
             selectedSpotKey: engine.selectedSpotKey,
             highlightedSpotKey: engine.highlightedSpotKey,
             hoveredSpotKey: engine.hoveredSpotKey,
-            excludedRects: engine.excludedRects(bottomInset: focusBottomOffset),
+            excludedRects: engine.excludedRects(bottomInset: max(focusBottomOffset, fitBottomInset)),
             isMini: false,
             baseCache: engine.baseCache,
             allowStaleZoom: engine.isZoomGestureActive,
