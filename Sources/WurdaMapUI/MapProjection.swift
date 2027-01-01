@@ -81,6 +81,8 @@ public enum MapProjection {
     }
 
     /// Fit bounds into a viewport, with minimum span so 1 to 3 finds show their region.
+    /// When `bottomInset` is non-zero (for example, a closed bottom sheet on iPhone),
+    /// fitted bounds stay centered and fully inside the region above that inset.
     public static func fitBoundsToCamera(
         bounds: MapBounds,
         width: Double,
@@ -88,16 +90,19 @@ public enum MapProjection {
         paddingPx: Double = 36,
         minSpan: Double = 260,
         maxZoom: Double = 24,
-        minZoom: Double = 0.08
+        minZoom: Double = 0.08,
+        bottomInset: Double = 0
     ) -> MapCamera {
+        let clampedInset = max(0.0, min(max(0.0, height - 40.0), bottomInset))
+        let visibleH = max(40.0, height - clampedInset)
         let availW = max(40.0, width - paddingPx * 2.0)
-        let availH = max(40.0, height - paddingPx * 2.0)
+        let availH = max(40.0, visibleH - paddingPx * 2.0)
         let spanX = max(minSpan, bounds.maxX - bounds.minX)
         let spanY = max(minSpan, bounds.maxY - bounds.minY)
         let zoom = max(minZoom, min(maxZoom, min(availW / spanX, availH / spanY)))
         return MapCamera(
             cx: (bounds.minX + bounds.maxX) / 2.0,
-            cy: (bounds.minY + bounds.maxY) / 2.0,
+            cy: (bounds.minY + bounds.maxY) / 2.0 + clampedInset / (2.0 * zoom),
             zoom: zoom
         )
     }
@@ -106,15 +111,18 @@ public enum MapProjection {
         camera: MapCamera,
         width: Double,
         height: Double,
-        marginPx: Double = 0
+        marginPx: Double = 0,
+        bottomInset: Double = 0
     ) -> MapBounds {
+        let clampedInset = max(0.0, min(height, bottomInset))
         let halfW = (width / 2.0 + marginPx) / camera.zoom
-        let halfH = (height / 2.0 + marginPx) / camera.zoom
+        let topHalfH = (height / 2.0 + marginPx) / camera.zoom
+        let bottomHalfH = (height / 2.0 - clampedInset + marginPx) / camera.zoom
         return MapBounds(
             minX: camera.cx - halfW,
-            minY: camera.cy - halfH,
+            minY: camera.cy - topHalfH,
             maxX: camera.cx + halfW,
-            maxY: camera.cy + halfH
+            maxY: camera.cy + bottomHalfH
         )
     }
 
