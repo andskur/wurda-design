@@ -9,7 +9,7 @@ Add the package in `package.json` pinned to a full commit SHA:
 ```json
 {
   "dependencies": {
-    "@wurda/design": "git+ssh://git@github.com/andskur/wurda-design.git#<commit-sha>"
+    "@wurda/design": "git+ssh://git@github.com/wurdanet/wurda-design.git#<commit-sha>"
   }
 }
 ```
@@ -25,7 +25,7 @@ Typed token values and CSS variable names are also exported from `@wurda/design`
 
 ## iOS, macOS, and watchOS (Swift Package Manager)
 
-Add `https://github.com/andskur/wurda-design.git` pinned to a commit revision in `Package.swift` or Xcode.
+Add `https://github.com/wurdanet/wurda-design.git` pinned to a commit revision in `Package.swift` or Xcode.
 
 - Import `WurdaDesign` for `WurdaColor`, `WurdaFonts`, `WurdaTypography`, `WurdaSpace`, `WurdaRadius`, and `WurdaLayout`.
 - Import `WurdaDesignUI` for the SwiftUI components and `WurdaNavigationAppearance`.
